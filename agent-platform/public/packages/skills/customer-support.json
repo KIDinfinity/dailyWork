@@ -1,0 +1,7 @@
+{
+  "id": "customer-support",
+  "type": "skill",
+  "name": "Customer Support",
+  "description": "Handle customer support inquiries",
+  "tools": ["query-order", "query-user", "send-email"]
+}

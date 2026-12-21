@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<title>email_agent — Tool / Skill / Workflow / Agent 网状图</title>
+<style>
+  :root {
+    --c-agent: #7c3aed;
+    --c-workflow: #2563eb;
+    --c-skill: #0d9488;
+    --c-tool-done: #16a34a;
+    --c-tool-pending: #d97706;
+    --bg: #0f1117;
+    --panel: #1a1d27;
+    --edge: #3a3f52;
+    --text: #e8e9ee;
+    --text-dim: #9aa0b4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--edge);
+  }
+  header h1 { margin: 0 0 4px; font-size: 18px; }
+  header p { margin: 0; color: var(--text-dim); font-size: 13px; }
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 10px 24px;
+    font-size: 12px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--edge);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  #stage {
+    position: relative;
+    padding: 28px 24px 60px;
+    overflow: auto;
+  }
+  svg#edges {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .row {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 64px;
+    z-index: 1;
+  }
+  .row-label {
+    position: absolute;
+    left: 4px;
+    top: -22px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .node {
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: default;
+    border: 1.5px solid transparent;
+    background: var(--panel);
+    white-space: nowrap;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    z-index: 5;
+  }
+  .node.agent { border-color: var(--c-agent); color: var(--c-agent); font-size: 16px; padding: 14px 22px; }
+  .node.workflow { border-color: var(--c-workflow); color: var(--c-workflow); }
+  .node.skill { border-color: var(--c-skill); color: var(--c-skill); }
+  .node.tool.done { border-color: var(--c-tool-done); color: var(--c-tool-done); }
+  .node.tool.pending { border-color: var(--c-tool-pending); color: var(--c-tool-pending); border-style: dashed; }
+  .node.skill.pending { border-style: dashed; opacity: 0.8; }
+  .node.agent.pending { border-style: dashed; }
+
+  #tooltip {
+    position: fixed;
+    width: 340px;
+    max-width: 340px;
+    background: #20232f;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+    z-index: 50;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #tooltip.show { opacity: 1; transform: translateY(0); }
+  #tooltip .t-title { font-weight: 700; margin-bottom: 4px; }
+  #tooltip .t-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  #tooltip .t-badge.done { background: rgba(22,163,74,0.2); color: var(--c-tool-done); }
+  #tooltip .t-badge.pending { background: rgba(217,119,6,0.2); color: var(--c-tool-pending); }
+</style>
+</head>
+<body>
+<header>
+  <h1>email_agent — Tool / Skill / Workflow / Agent 网状图</h1>
+  <p>最上层节点为 agent，向下依次是 workflow → skill → tool。鼠标悬停任意节点查看它的作用说明。虚线边框 = 设计中但尚未实现。</p>
+</header>
+<div class="legend">
+  <span><i class="dot" style="background:var(--c-agent)"></i>Agent</span>
+  <span><i class="dot" style="background:var(--c-workflow)"></i>Workflow</span>
+  <span><i class="dot" style="background:var(--c-skill)"></i>Skill</span>
+  <span><i class="dot" style="background:var(--c-tool-done)"></i>Tool（已实现）</span>
+  <span><i class="dot" style="background:var(--c-tool-pending)"></i>Tool / Skill（设计中，待实现）</span>
+</div>
+<div id="stage">
+  <svg id="edges"></svg>
+  <div class="row" id="row-agent"><span class="row-label">Agent</span></div>
+  <div class="row" id="row-workflow"><span class="row-label">Workflow</span></div>
+  <div class="row" id="row-skill"><span class="row-label">Skill</span></div>
+  <div class="row" id="row-tool"><span class="row-label">Tool</span></div>
+</div>
+<div id="tooltip"></div>
+
+<script>
+const GRAPH = {"nodes":[{"id":"email-agent","layer":"agent","label":"Email Agent","desc":"Develops FWD email-template templates (email HTML or attachment/PDF components) from a requirement Word document. Syncs the email-template repo to a working branch, parses the requirement, develops/diffs the target template, reviews for 100% content/wording accuracy, then commits (push is opt-in and defaults to off). See prompt/email_agent_design.md for the full design.","status":"done"},{"id":"email-workflow","layer":"workflow","label":"Email Workflow","desc":"End-to-end flow for developing an email HTML template: sync repo -> parse requirement -> develop -> review -> loop back to develop until content/wording is 100% correct -> commit & (optionally) push.","status":"done"},{"id":"attachment-workflow","layer":"workflow","label":"Attachment Workflow","desc":"End-to-end flow for developing an attachment (PDF/React) template: sync repo -> parse requirement -> develop (header/footer/content blocks, base-template mapping, component versioning) -> review each block -> loop back to develop until content/wording is 100% correct -> commit & (optionally) push. Depends on the attachment-focused tools listed in attachment-template-dev (pending implementation).","status":"done"},{"id":"repo-sync","layer":"skill","label":"Repo Sync","desc":"Step 0 of both email/attachment workflows: sync the email-template repo to a working branch before any file edits. If `branch` is passed and already exists, reuse it directly (supports one branch covering multiple templateCode changes in a single commit). Otherwise checkout master, pull latest, then create/checkout `feature|hotfix/{jiraNo}_{author}_{shortMsg}`.","status":"done"},{"id":"requirement-intake","layer":"skill","label":"Requirement Intake","desc":"Parse the requirement Word document (wordPath) into structured sections, and resolve the real on-disk paths for the target region/templateCode (emailRootPath or attachmentRootPath, plus templateBasePath/templateRenderPath when needed) so downstream dev/review skills know exactly which files to read, diff or create.","status":"done"},{"id":"email-template-dev","layer":"skill","label":"Email Template Dev","desc":"Develop the email HTML template at emailRootPath. If the templateCode file already exists, read it and diff against the requirement/baseTemplate content to locate exactly what must change. If it doesn't exist: copy baseTemplate's file content as a starting point when baseTemplate is provided (or create a new file from scratch otherwise), then write the final content.","status":"done"},{"id":"attachment-template-dev","layer":"skill","label":"Attachment Template Dev","desc":"Develop the attachment (PDF/React) template at attachmentRootPath. Splits the existing attachment tree into header/footer/content blocks, reads templateBasePath's templateCode -> baseTemplate mapping to find the closest base, decides per content block whether to reuse an existing component version or create a new one (e.g. CompanyInformation/V4 -> V6), writes the new/changed files, updates App.jsx imports for any new versions, and scaffolds a new templateRender/render{REGION}AttachmentV{n} file when no existing base template matches at all. NOTE: attachment-structure-split, template-base-map-read/write, component-version-resolver, jsx-import-updater and template-render-scaffold tools are still pending implementation (tracked in email_agent_design.md step 3) — this skill definition is forward-looking until those land.","status":"done"},{"id":"template-review","layer":"skill","label":"Template Review","desc":"Review the developed template against the requirement (wordPath) and, where applicable, the baseTemplate. For email: a single whole-file diff. For attachment: header/footer/content are diffed separately. Every diff block is classified as 'content' (variables/wording — must reach 100% accuracy, loop back to the dev skill if any remain) or 'format' (whitespace/layout — may be left as-is). Returns pass/fail plus the list of blocking diffs.","status":"done"},{"id":"branch-submit","layer":"skill","label":"Branch Submit","desc":"After review passes: confirm the working branch is not master and has real changes (git-diff-status), commit them, then push. Pushing defaults to a dry run (push:false) — only commits locally — unless the caller explicitly requests push:true.","status":"done"},{"id":"path-resolver","layer":"tool","label":"Path Resolver","desc":"Resolve one of the configured email_agent path templates (emailRootPath/attachmentRootPath/templateBasePath/templateRenderPath) to an absolute path under emailTemplatePath, substituting {REGION} and {templateCode}.","status":"done"},{"id":"fs-read-file","layer":"tool","label":"FS Read File","desc":"Read a text file's content from disk. Returns exists:false (not an error) when the file does not exist yet, so callers can branch between 'diff existing' and 'create new'.","status":"done"},{"id":"fs-write-file","layer":"tool","label":"FS Write File","desc":"Create or overwrite a text file, auto-creating parent directories as needed.","status":"done"},{"id":"fs-copy-template","layer":"tool","label":"FS Copy Template","desc":"Copy a baseTemplate file's content to a new destination path (used when developing a new email/attachment template from a similar existing one). Throws if the source file does not exist.","status":"done"},{"id":"fs-list-dir","layer":"tool","label":"FS List Dir","desc":"List the entries (files/directories) of a directory. Returns an empty list if the directory does not exist. Used as a building block for attachment-structure-split.","status":"done"},{"id":"word-parse","layer":"tool","label":"Word Parse","desc":"Parse a requirement Word (.docx) document (wordPath) into structured sections split by heading, for use as the source of truth during template development and review.","status":"done"},{"id":"html-diff-compare","layer":"tool","label":"HTML Diff Compare","desc":"Line-level diff between two text/HTML blobs (e.g. existing template vs. newly developed version). Each diff block is classified as 'content' (variables/wording — must fix, per the 100% accuracy review rule) or 'format' (whitespace/indentation only — can be ignored).","status":"done"},{"id":"git-sync-branch","layer":"tool","label":"Git Sync Branch","desc":"Sync the email-template repo to the base branch (checkout master + pull) and then checkout/create the working branch. If `branch` is passed and already exists, it is reused directly (no master pull) to support one branch covering multiple templateCode changes. Otherwise a branch is created from master named `{branchType}/{jiraNo}_{author}_{shortMsg}`.","status":"done"},{"id":"git-diff-status","layer":"tool","label":"Git Diff Status","desc":"Get the current branch, working-tree status (git status --porcelain) and a diff summary (git diff --stat) for the email-template repo.","status":"done"},{"id":"git-commit","layer":"tool","label":"Git Commit","desc":"Stage all changes and commit them on the currently checked-out branch of the email-template repo. Does not push.","status":"done"},{"id":"git-push-branch","layer":"tool","label":"Git Push Branch","desc":"Push the current branch of the email-template repo to origin. Defaults to a dry run (push:false) so nothing reaches the remote unless explicitly requested with push:true. Always refuses to operate on the configured base branch (master).","status":"done"},{"id":"attachment-structure-split","layer":"tool","label":"Attachment Structure Split","desc":"把 attachment 目录下的 React 组件树拆分为 header/footer/content 分块及各自版本号。需要专用启发式规则，后续持续调试提升准确度。","status":"pending"},{"id":"template-base-map-read","layer":"tool","label":"Template Base Map Read","desc":"读取 templateBasePath (template_base.js) 中 templateCode → baseTemplate 的映射配置。","status":"pending"},{"id":"template-base-map-write","layer":"tool","label":"Template Base Map Write","desc":"写入/新增 templateCode 的 base 映射到 template_base.js。","status":"pending"},{"id":"component-version-resolver","layer":"tool","label":"Component Version Resolver","desc":"根据内容相似度判断 content 分块应复用现有版本还是新建 V{n}（如 CompanyInformation/V4 → V6）。","status":"pending"},{"id":"jsx-import-updater","layer":"tool","label":"JSX Import Updater","desc":"更新 App.jsx，把指定分块的 import 指向新版本号。","status":"pending"},{"id":"template-render-scaffold","layer":"tool","label":"Template Render Scaffold","desc":"全新 base template 场景下，在 templateRenderPath 下新建 render{REGION}AttachmentV{n}。","status":"pending"}],"edges":[["email-agent","email-workflow"],["email-agent","attachment-workflow"],["email-workflow","repo-sync"],["email-workflow","requirement-intake"],["email-workflow","email-template-dev"],["email-workflow","template-review"],["email-workflow","branch-submit"],["attachment-workflow","repo-sync"],["attachment-workflow","requirement-intake"],["attachment-workflow","attachment-template-dev"],["attachment-workflow","template-review"],["attachment-workflow","branch-submit"],["repo-sync","git-sync-branch"],["requirement-intake","word-parse"],["requirement-intake","path-resolver"],["email-template-dev","fs-read-file"],["email-template-dev","fs-copy-template"],["email-template-dev","fs-write-file"],["email-template-dev","html-diff-compare"],["attachment-template-dev","attachment-structure-split"],["attachment-template-dev","template-base-map-read"],["attachment-template-dev","template-base-map-write"],["attachment-template-dev","component-version-resolver"],["attachment-template-dev","fs-write-file"],["attachment-template-dev","jsx-import-updater"],["attachment-template-dev","template-render-scaffold"],["template-review","html-diff-compare"],["template-review","attachment-structure-split"],["template-review","word-parse"],["branch-submit","git-diff-status"],["branch-submit","git-commit"],["branch-submit","git-push-branch"]]};
+
+const rows = {
+  agent: document.getElementById('row-agent'),
+  workflow: document.getElementById('row-workflow'),
+  skill: document.getElementById('row-skill'),
+  tool: document.getElementById('row-tool'),
+};
+
+const nodeEls = {};
+for (const n of GRAPH.nodes) {
+  const el = document.createElement('div');
+  el.className = `node ${n.layer} ${n.status}`;
+  el.textContent = n.label;
+  el.dataset.id = n.id;
+  rows[n.layer].appendChild(el);
+  nodeEls[n.id] = el;
+
+  el.addEventListener('mouseenter', (e) => showTooltip(e, n));
+  el.addEventListener('mousemove', (e) => positionTooltip(e));
+  el.addEventListener('mouseleave', hideTooltip);
+}
+
+const tooltip = document.getElementById('tooltip');
+function showTooltip(e, n) {
+  const badge = n.status === 'pending'
+    ? '<span class="t-badge pending">设计中</span>'
+    : '<span class="t-badge done">已实现</span>';
+  tooltip.innerHTML = `<div class="t-title">[${n.layer}] ${n.label}${badge}</div><div>${n.desc}</div>`;
+  tooltip.classList.add('show');
+  positionTooltip(e);
+}
+function positionTooltip(e) {
+  const pad = 16;
+  let x = e.clientX + pad;
+  let y = e.clientY + pad;
+  const rect = tooltip.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTooltip() { tooltip.classList.remove('show'); }
+
+const svg = document.getElementById('edges');
+function drawEdges() {
+  const stage = document.getElementById('stage');
+  const stageRect = stage.getBoundingClientRect();
+  svg.setAttribute('width', stage.scrollWidth);
+  svg.setAttribute('height', stage.scrollHeight);
+  svg.innerHTML = '';
+  for (const [fromId, toId] of GRAPH.edges) {
+    const fromEl = nodeEls[fromId];
+    const toEl = nodeEls[toId];
+    if (!fromEl || !toEl) continue;
+    const a = fromEl.getBoundingClientRect();
+    const b = toEl.getBoundingClientRect();
+    const x1 = a.left - stageRect.left + a.width / 2 + stage.scrollLeft;
+    const y1 = a.bottom - stageRect.top + stage.scrollTop;
+    const x2 = b.left - stageRect.left + b.width / 2 + stage.scrollLeft;
+    const y2 = b.top - stageRect.top + stage.scrollTop;
+    const midY = (y1 + y2) / 2;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute(
+      'd',
+      `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`
+    );
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#3a3f52');
+    path.setAttribute('stroke-width', '1.4');
+    svg.appendChild(path);
+  }
+}
+
+window.addEventListener('resize', drawEdges);
+window.addEventListener('load', () => setTimeout(drawEdges, 30));
+setTimeout(drawEdges, 30);
+</script>
+</body>
+</html>

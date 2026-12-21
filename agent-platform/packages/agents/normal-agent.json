@@ -1,0 +1,141 @@
+{
+  "id": "normal-agent",
+  "type": "agent",
+  "name": "Normal Agent",
+  "description": "General-purpose agent for miscellaneous operational workflows such as: (1) i18n — generate internationalization liquidbase from prompt and commit to venus-misc repo; (2) update-template — update email template configuration via liquibase-ui and commit to venus-message-center repo; (3) cherry-pick — pick Jira commits to target branches in order. Activated by specific user prompts matching a workflow pattern.",
+  "availableWorkflows": ["i18n-workflow", "update-template-workflow"],
+  "availableSkills": [
+    "i18n-intake",
+    "i18n-excel-prep",
+    "i18n-liquibase-generate",
+    "i18n-branch-submit",
+    "template-intake",
+    "template-db-query",
+    "template-liquibase-update",
+    "template-branch-submit"
+  ],
+  "availableTools": [
+    "git-sync-branch-venus",
+    "excel-prepare",
+    "liquibase-upload",
+    "liquibase-generate",
+    "git-commit-push-venus",
+    "branch-checkout",
+    "db-query-template-config",
+    "liquibase-email-template-update",
+    "git-commit-push-mc",
+    "fs-read-file",
+    "fs-write-file"
+  ],
+  "allowedModels": ["DeepSeek-V4-Pro", "Kimi-K3.1-Pro", "Kimi-K2.7-Code"],
+  "defaultModel": "DeepSeek-V4-Pro",
+  "inputFields": [
+    {
+      "name": "workflow",
+      "label": "Workflow",
+      "type": "select",
+      "required": true,
+      "options": ["i18n-workflow", "update-template-workflow"],
+      "description": "Choose the workflow to execute."
+    },
+    {
+      "name": "jiraNo",
+      "label": "Jira Ticket",
+      "type": "string",
+      "required": true,
+      "description": "Jira ticket key, e.g. VENUS-18477 or MYNB-7454."
+    },
+    {
+      "name": "msg",
+      "label": "Short Message (optional)",
+      "type": "string",
+      "required": false,
+      "description": "Short camelCase description for the branch name. If left empty, will be auto-generated from the Jira ticket title."
+    },
+    {
+      "name": "branchType",
+      "label": "Branch Type",
+      "type": "select",
+      "required": false,
+      "options": ["feature", "hotfix"],
+      "default": "feature",
+      "description": "Branch type prefix: 'feature' or 'hotfix'. Defaults to 'feature'."
+    },
+    {
+      "name": "excelFile",
+      "label": "Excel File",
+      "type": "file",
+      "required": true,
+      "accept": ".xlsx,.xls",
+      "workflowId": "i18n-workflow",
+      "description": "Select the Excel file (.xlsx/.xls) containing i18n data. The file will be uploaded to liquibase-ui to generate the liquidbase XML."
+    },
+    {
+      "name": "typeCode",
+      "label": "Type Code",
+      "type": "string",
+      "required": false,
+      "workflowId": "i18n-workflow",
+      "description": "The type_code for the dict entry, e.g. CUSTOMER_TYPE. Only needed if NOT using an Excel file."
+    },
+    {
+      "name": "dictCode",
+      "label": "Dict Code",
+      "type": "string",
+      "required": false,
+      "workflowId": "i18n-workflow",
+      "description": "The dict_code for the dict entry, e.g. VIP. Only needed if NOT using an Excel file."
+    },
+    {
+      "name": "dictName",
+      "label": "Dict Name",
+      "type": "string",
+      "required": false,
+      "workflowId": "i18n-workflow",
+      "description": "The dict_name (display text), e.g. VIP Customer. Only needed if NOT using an Excel file."
+    },
+    {
+      "name": "language",
+      "label": "Language",
+      "type": "select",
+      "required": false,
+      "options": ["en-US", "ja-JP", "th-TH", "zh-CN", "zh-HK"],
+      "default": "en-US",
+      "workflowId": "i18n-workflow",
+      "description": "Language code. Defaults to en-US. Only needed if NOT using an Excel file."
+    },
+    {
+      "name": "order",
+      "label": "Order No",
+      "type": "string",
+      "required": false,
+      "workflowId": "i18n-workflow",
+      "description": "Optional order number for sorting. Only needed if NOT using an Excel file."
+    },
+    {
+      "name": "templateType",
+      "label": "Template Type",
+      "type": "select",
+      "required": true,
+      "options": ["email", "attachment"],
+      "workflowId": "update-template-workflow",
+      "description": "'email' or 'attachment' (attachment covers pdf/html/docx)."
+    },
+    {
+      "name": "templateCode",
+      "label": "Template Code",
+      "type": "string",
+      "required": true,
+      "workflowId": "update-template-workflow",
+      "description": "The template_code, e.g. CounterOffer_Letter_MHIT_EPF_Online."
+    },
+    {
+      "name": "region",
+      "label": "Region",
+      "type": "string",
+      "required": true,
+      "workflowId": "update-template-workflow",
+      "description": "Region code, e.g. PH, TH, MY."
+    }
+  ]
+}

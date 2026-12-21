@@ -1,0 +1,7 @@
+{
+  "id": "branch-submit",
+  "type": "skill",
+  "name": "Branch Submit",
+  "description": "After review passes: confirm the working branch is not master and has real changes (git-diff-status), commit them, then push. Pushing defaults to a dry run (push:false) — only commits locally — unless the caller explicitly requests push:true.",
+  "tools": ["git-diff-status", "git-commit", "git-push-branch"]
+}

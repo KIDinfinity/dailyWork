@@ -1,0 +1,7 @@
+{
+  "id": "email-template-dev",
+  "type": "skill",
+  "name": "Email Template Dev",
+  "description": "Develop the email HTML template at emailRootPath. If the templateCode file already exists, read it and diff against the requirement/baseTemplate content to locate exactly what must change. If it doesn't exist: copy baseTemplate's file content as a starting point when baseTemplate is provided (or create a new file from scratch otherwise), then write the final content.",
+  "tools": ["fs-read-file", "fs-copy-template", "fs-write-file", "html-diff-compare"]
+}

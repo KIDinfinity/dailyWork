@@ -1,0 +1,47 @@
+{
+  "id": "branch-checkout",
+  "type": "tool",
+  "name": "Branch Checkout",
+  "description": "Generic git branch creation tool. Syncs a repo: checkout base branch, pull latest, then create or reuse a working branch named {branchType}/{jiraNo}_{author}_{msg}. Branch reuse rule: if a branch matching the jiraNo already exists locally or on remote (e.g. feature/VENUS-18477_Frank_xxx), reuse it — checkout the existing branch and pull latest instead of creating a new one. Only create a new branch if no branch for this jiraNo exists. Safety: refuses to operate on protected branches. Use repoKey to reference a pre-configured repo (venus-misc or venus-message-center) — the tool resolves the actual path from config automatically.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "repoKey": {
+        "type": "string",
+        "enum": ["venus-misc", "venus-message-center"],
+        "description": "Key identifying the pre-configured repo. Use 'venus-misc' for i18n workflow, 'venus-message-center' for update-template workflow. The tool resolves the actual path from agent-config.yml automatically."
+      },
+      "repoPath": {
+        "type": "string",
+        "description": "Absolute path to the git repository. Only needed if repoKey is not provided (for non-standard repos)."
+      },
+      "baseBranch": {
+        "type": "string",
+        "description": "The base branch to sync from (e.g. presit, master). If omitted, uses the default from config (presit for normal-agent repos)."
+      },
+      "branchType": {
+        "type": "string",
+        "enum": ["feature", "hotfix"],
+        "description": "Branch type prefix: 'feature' or 'hotfix'."
+      },
+      "jiraNo": {
+        "type": "string",
+        "description": "Jira ticket key, e.g. VENUS-18477."
+      },
+      "msg": {
+        "type": "string",
+        "description": "Short camelCase description for the branch name, e.g. fullNameConfig."
+      },
+      "author": {
+        "type": "string",
+        "description": "Author name for the branch, e.g. Frank."
+      },
+      "protectedBranches": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of protected branch names that must not be operated on. If omitted, uses the default from config."
+      }
+    },
+    "required": ["branchType", "jiraNo", "msg", "author"]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "default-agent",
+  "type": "agent",
+  "name": "Default Agent",
+  "description": "General-purpose agent for answering questions based on the configured working directory context. Falls back to global knowledge when no directory is set.",
+  "availableTools": [],
+  "availableSkills": [],
+  "availableWorkflows": [],
+  "allowedModels": ["DeepSeek-V4-Pro"],
+  "defaultModel": "DeepSeek-V4-Pro"
+}

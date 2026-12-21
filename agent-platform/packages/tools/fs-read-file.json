@@ -1,0 +1,13 @@
+{
+  "id": "fs-read-file",
+  "type": "tool",
+  "name": "FS Read File",
+  "description": "Read a text file's content from disk. Returns exists:false (not an error) when the file does not exist yet, so callers can branch between 'diff existing' and 'create new'.",
+  "inputSchema": {
+    "path": "string (required) — absolute file path"
+  },
+  "outputSchema": {
+    "exists": "boolean — whether the file exists",
+    "content": "string — file content (empty if not exists)"
+  }
+}

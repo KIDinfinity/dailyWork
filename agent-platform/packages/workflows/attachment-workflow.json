@@ -1,0 +1,33 @@
+{
+  "id": "attachment-workflow",
+  "type": "workflow",
+  "name": "Attachment Workflow",
+  "description": "End-to-end flow for developing an attachment (PDF/React) template: sync repo -> parse requirement -> develop (header/footer/content blocks, base-template mapping, component versioning) -> review each block -> loop back to develop until content/wording is 100% correct -> commit & (optionally) push. Depends on the attachment-focused tools listed in attachment-template-dev (pending implementation).",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "repo-sync",
+      "description": "Checkout master, pull latest (or reuse an existing `branch`), then create/checkout feature|hotfix/{jiraNo}_{author}_{shortMsg}."
+    },
+    {
+      "id": "step2",
+      "skillId": "requirement-intake",
+      "description": "Parse wordPath into sections and resolve the attachmentRootPath/templateBasePath/templateRenderPath paths for the given region/templateCode."
+    },
+    {
+      "id": "step3",
+      "skillId": "attachment-template-dev",
+      "description": "Split header/footer/content, map templateCode to a base template (by similarity to baseTemplate when provided), reuse or create component versions per content block, update App.jsx imports, and scaffold a new templateRender file only if no base template matches at all."
+    },
+    {
+      "id": "step4",
+      "skillId": "template-review",
+      "description": "Diff header/footer/content separately against the requirement/baseTemplate. If any 'content' (variable/wording) diffs remain in any block, go back to step3 for that block; 'format' diffs can be ignored."
+    },
+    {
+      "id": "step5",
+      "skillId": "branch-submit",
+      "description": "Once review passes for all blocks, commit the change on the working branch (push only if explicitly requested)."
+    }
+  ]
+}

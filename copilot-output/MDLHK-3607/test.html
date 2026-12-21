@@ -1,0 +1,252 @@
+<!DOCTYPE html PUBLIC "-//OPENHTMLTOPDF//DOC XHTML Character Entities Only 1.0//EN" "">
+      <html>
+
+      <head>
+          <style>
+              * {
+                  font-size: 10pt;
+                  font-family: 'FWD Circular TT Book';
+              }
+
+              html {
+                  height: 100vh;
+                  font-size: 9pt;
+                  padding: 0;
+                  margin: 0;
+              }
+
+              @page {
+                  /*
+                   * Size can be a length (not a percentage) for width and height
+                   * or a standard page size such as:
+                   * a4, a5, a3, b3, b4, letter, legal, ledger.
+                   * A standard page size can be followed by either 'portrait' or 'landscape'.
+                   *
+                   * In theory, you can use different page sizes in one document, but this renderer
+                   * currently uses the first page width as the width of the body. That means it
+                   * is only practical to use different page heights in the one document.
+                   * See danfickle/openhtmltopdf#176 or #119 for more information.
+                   */
+                  size: letter;
+
+                  /*
+                   * Margin box for each page. Accepts one-to-four values, similar
+                   * to normal margin property.
+                   */
+                  margin: 102px 32px 103px 32px;
+                  @top-center {
+                      width:49%;
+                      content: element(top-center);
+                  }
+                  @top-right {
+                      content: element(logo);
+                  }
+
+                  @bottom-right {
+                      content: element(slogan);
+                  }
+                  @bottom-left {
+                      width:80%;
+                      content: element(enterprise);
+                  }
+              }
+
+              /* The body margin is in addition to the page margin,
+               * but the top body margin only applies to the first page and
+               * the bottom margin to the last page. */
+              body {
+                  margin: 0;
+                  font-family: 'FWD Circular TT Book';
+                  font-size: 10pt;
+                  color: #172F28;
+              }
+
+              top-center {
+                  position: running(top-center);
+              }
+
+              logo {
+                  position: running(logo);
+              }
+
+              enterprise {
+                  position: running(enterprise);
+                  color: #172F28;
+                  font-size: 9pt;
+                  transform: translate(-28px,-14px)  scale(0.9);
+              }
+
+              slogan {
+                  position: running(slogan);
+                  color: #E87721;
+                  font-size: 12pt;
+              }
+
+              ul {
+                  margin: 1% 0;
+                  padding: 0 0 0 4%;
+              }
+              li {
+                  padding: 2px 0;
+              }
+
+              .BoldFont{
+                  font-family: 'FWD Circular TT Bold';
+              }
+              .GrayModle {
+                  background: #F2F2F2;
+                  border-radius: 10px;
+                  display: inline-block;
+                  font-size: 10pt;
+                  padding: 1%;
+                  min-height: 90px;
+                  vertical-align: bottom;
+                  margin-top: 25px;
+                  page-break-inside: avoid;
+              }
+              .Icon {
+                  display: inline-block;
+                  margin-top: -33px;
+                  border-radius: 50%;
+                  background: white;
+                  height: 50px;
+              }
+              .PleaseContact {
+                  font-size: 9pt;
+                  color: #3C4C4E;
+                  page-break-inside: avoid;
+              }
+              .NoSignature{
+                page-break-before: avoid;
+                page-break-inside: avoid;
+              }
+              .NoPageBreakSection{
+                display: block;
+                page-break-before: auto;
+                page-break-inside: avoid;
+                page-break-after: auto;
+              }
+              .autoPageBreakSection{
+                display: block;
+                page-break-before: auto;
+                page-break-inside: auto;
+                page-break-after: auto;
+              }
+              table {
+                  width:100%;
+                  border-collapse:collapse;
+                  border:1px solid #CDCDCD;
+              }
+              td {
+                  padding:2px;
+                  border:1px solid #CDCDCD;
+              }
+              th {
+                  text-align: center;
+                  border:1px solid #CDCDCD;
+                  font-weight: normal;
+                  font-family:'FWD Circular TT Bold';
+              }
+              .squareType {
+                  list-style-type:none;
+                  padding-left: 18px;
+                  position: relative;
+              }
+              .squareType li:before {
+                content: "";
+                width: 4px;
+                height: 4px;
+                background: #172F28;
+                position: absolute;
+                display: inline-block;
+                margin: 6px;
+                left: -14px;
+              }
+              .squareType li{
+                position:relative;
+              }
+              .Signature{
+                page-break-inside: avoid;
+              }
+              .tableTh {
+                border:1px solid #CDCDCD;
+                font-weight: normal;
+                font-family:'FWD Circular TT Bold';
+              }
+              .NoPageBreakTr tr{
+                  page-break-inside: avoid;
+              }
+              .tm{
+                position: absolute;
+                font-size: 6px;
+                top: 2px;
+                right: 0;
+                transform: translateX(70%);
+              }
+              .pageNumClass{
+                color: #000;
+                font-size:7pt;
+                margin-top:10pt;
+                margin-left:18pt;
+              }
+              .pageNumClass i{
+                color: #000;
+                font-size:7pt;
+              }
+              .pageNumClass:after {
+                content: counter(page) "/" counter(pages);
+              }
+              .Signature table{
+                page-break-inside: auto;
+              }
+              .Signature table tr{
+                page-break-inside: avoid;
+              }
+              table th div,i{
+                font-size:10pt;
+              }
+              table tr{
+                page-break-inside: avoid;
+              }
+              .miniFont td div{
+                font-size:9pt;
+              }
+              .miniFont td i{
+                font-size:9pt;
+              }
+              .miniFont td span{
+                font-size:9pt;
+              }
+          </style>
+      </head>
+
+      <body>
+          <top-center></top-center>
+          <logo>
+              <div style='display: block' >
+                  <img width="100px"
+                      src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTc2IiBoZWlnaHQ9IjU3IiB2aWV3Qm94PSIwIDAgMTc2IDU3IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMTQyLjk0NiAyNy4zODQ0QzE0My4zNzUgMjcuNzg0NiAxNDMuNTE5IDI4LjMxODMgMTQzLjUxOSAyOC44NTJDMTQzLjUxOSAyOS4zODU2IDE0My4yMzIgMjkuOTE5MyAxNDIuOTQ2IDMwLjMxOTVMMTMyLjA3MSA0MC4zMjU4QzEzMS42NDIgNDAuNzI2IDEzMS4wNyA0MC44NTk0IDEzMC40OTcgNDAuODU5NEMxMzAuMjExIDQwLjg1OTQgMTI5LjkyNSA0MC44NTk0IDEyOS42MzkgNDAuNzI2QzEyOC43OCA0MC40NTkyIDEyOC4yMDggMzkuNjU4NyAxMjguMjA4IDM4Ljg1ODJWMTguODQ1N0MxMjguMjA4IDE4LjA0NTIgMTI4Ljc4IDE3LjI0NDcgMTI5LjYzOSAxNi45Nzc5QzEzMC40OTcgMTYuNzExMSAxMzEuNDk5IDE2Ljg0NDUgMTMyLjA3MSAxNy4zNzgxTDE0Mi45NDYgMjcuMzg0NFoiIGZpbGw9IiNFRTc2MjMiLz4KPHBhdGggZD0iTTc0LjY5MjcgNS42Mzc0NkM3NC4xMjAzIDYuOTcxNjIgNzMuNTQ4IDguODM5NDUgNzIuODMyNSAxMS4yNDA5TDcyLjI2MDIgMTMuMjQyMkw2NS41MzUgMzguNDU3OUw1Ny42NjUgNi4xNzExM0M1Ni45NDk2IDMuMTAyNTUgNTUuMjMyNSAxLjIzNDcyIDUwLjY1MzcgMS4yMzQ3MkgyLjI4OTQzQzAuMTQzMDg5IDEuMjM0NzIgMCAzLjUwMjggMCAzLjUwMjhWNTUuNjY4NkMwIDU1LjY2ODYgMCA1Ni43MzU5IDEuMTQ0NzIgNTYuNzM1OUg1LjcyMzU4QzguODcxNTQgNTYuNzM1OSAxMy4wMjExIDU0LjczNDcgMTMuMDIxMSA0OS4zOThWMzMuNTIxNUgyOS45MDU3QzM2LjM0NDcgMzMuNTIxNSAzNy45MTg3IDI5LjExODcgMzcuOTE4NyAyNi43MTcyVjI1Ljc4MzNDMzcuOTE4NyAyNC44NDk0IDM3LjYzMjUgMjQuMzE1NyAzNi40ODc4IDI0LjMxNTdIMTMuMDIxMVYxMS4xMDc1SDQ2LjIxNzlMNTYuMjM0MSA0Ny41MzAyQzU2LjUyMDMgNDguNTk3NSA1OC4yMzc0IDU0LjMzNDQgNTguMjM3NCA1NC4zMzQ0QzU4Ljk1MjggNTYuMzM1NyA1OC44MDk4IDU2LjYwMjUgNjAuNjY5OSA1Ni42MDI1SDY0LjY3NjRDNjkuNjg0NiA1Ni42MDI1IDcxLjQwMTYgNTMuNjY3MyA3Mi4yNjAyIDUxLjY2NjFDNzIuNjg5NCA1MC41OTg4IDcyLjk3NTYgNTAuMDY1MSA3My42OTExIDQ3LjUzMDJMODIuNTYyNiAxNi4xNzc0TDkyLjAwNjUgNDcuNTMwMkM5Mi4yOTI3IDQ4LjU5NzUgOTQuMDA5NyA1NC4zMzQ0IDk0LjAwOTcgNTQuMzM0NEM5NC43MjUyIDU2LjMzNTcgOTQuNTgyMSA1Ni42MDI1IDk2LjQ0MjMgNTYuNjAyNUgxMDAuNDQ5QzEwNS40NTcgNTYuNjAyNSAxMDcuMTc0IDUzLjY2NzMgMTA4LjAzMyA1MS42NjYxQzEwOC40NjIgNTAuNTk4OCAxMDguODkxIDQ5LjUzMTQgMTA5LjYwNiA0Ni45OTY1TDExOC43NjQgMTEuMjQwOUgxNDcuMjM5QzE0OS42NzIgMTEuMjQwOSAxNTEuNjc1IDExLjUwNzggMTUzLjM5MiAxMS45MDhDMTU1LjY4MSAxMi41NzUxIDE1Ny42ODUgMTQuMTc2MSAxNTkuNDAyIDE2LjcxMUMxNjEuMTE5IDE5LjI0NTkgMTYxLjk3NyAyMy41MTUzIDE2MS45NzcgMjguOTg1M0MxNjEuOTc3IDM1LjEyMjUgMTU5Ljk3NCA0MC40NTkxIDE1Ni4zOTcgNDMuMzk0M0MxNTUuNTM4IDQ0LjA2MTQgMTU0LjY4IDQ0LjU5NSAxNTMuNTM1IDQ0Ljk5NTNDMTUyLjM5IDQ1LjM5NTUgMTUxLjI0NiA0NS42NjI0IDE1MC4yNDQgNDUuNzk1OEMxNDkuMDk5IDQ1LjkyOTIgMTQ3LjY2OCA0Ni4wNjI2IDE0NS42NjUgNDYuMTk2SDEzOS41MTJIMTMwLjY0MUMxMjguNzggNDYuMTk2IDEyOC42MzcgNDcuMjYzNCAxMjguNjM3IDQ3LjY2MzZWNDkuNzk4M0MxMjguNjM3IDUzLjAwMDMgMTMxLjM1NiA1Ni42MDI1IDEzNi45MzcgNTYuNjAyNUgxMzcuMDhIMTQ3Ljk1NEMxNTAuNjczIDU2LjYwMjUgMTUzLjI0OSA1Ni4zMzU3IDE1NS4zOTUgNTYuMDY4OEMxNTcuNjg1IDU1LjY2ODYgMTU5LjY4OCA1NS4xMzQ5IDE2MS42OTEgNTQuMjAxQzE2My42OTQgNTMuNDAwNSAxNjUuNDExIDUyLjE5OTggMTY3LjEyOCA1MC43MzIyQzE2OS4xMzIgNDguODY0NCAxNzAuODQ5IDQ2Ljg2MzEgMTcyLjI4IDQ0LjQ2MTZDMTczLjU2NyA0Mi4xOTM1IDE3NC41NjkgMzkuNTI1MiAxNzUuMTQxIDM2LjcyMzVDMTc1LjcxNCAzNC4wNTUxIDE3NiAzMi4xODczIDE3NiAyOC45ODUzQzE3NS44NTcgMTguNzEyMyAxNzIuNzA5IDExLjM3NDQgMTY2LjI3IDYuMTcxMTNDMTYzLjgzNyA0LjE2OTg4IDE2MC45NzYgMi44MzU3MiAxNTcuOTcxIDIuMDM1MjJDMTU1LjEwOSAxLjM2ODE0IDE1MS44MTggMC45Njc4ODkgMTQ3Ljk1NCAwLjk2Nzg4OUgxMTMuNDdDMTExLjYxIDAuOTY3ODg5IDEwOC43NDggMS45MDE4IDEwNy42MDMgNi4xNzExM0wxMDAuMTYzIDM4LjE5MUw5Mi4xNDk2IDEzLjEwODhMOTEuNTc3MiAxMS4yNDA5QzkwLjg2MTggOC41NzI2MiA5MC4xNDYzIDYuNzA0NzkgODkuNzE3MSA1LjUwNDA0Qzg5LjI4NzggNC4zMDMzIDg4LjQyOTMgMy4yMzU5NyA4Ny4yODQ1IDIuMzAyMDVDODYuMTM5OCAxLjM2ODE0IDg0LjQyMjggMC44MzQ0NzMgODIuMjc2NCAwLjgzNDQ3M0M4MC4xMzAxIDAuODM0NDczIDc4LjU1NjEgMS4zNjgxNCA3Ny4yNjgzIDIuMzAyMDVDNzYuMTIzNiAzLjIzNTk3IDc1LjI2NSA0LjMwMzMgNzQuNjkyNyA1LjYzNzQ2WiIgZmlsbD0iIzE4MzAyOCIvPgo8L3N2Zz4K" />
+              </div>
+              <div style=" display: block ; margin-top: 1px">
+                  <img width="44px"
+                      src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTUiIGhlaWdodD0iMjMiIHZpZXdCb3g9IjAgMCA5NSAyMyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTcuMDUgNy4yNEgxMC4wMlYxMC43OEg3LjA1VjE2Ljk2QzcuMDUgMTcuNiA3LjE5IDE4LjA1IDcuNDcgMTguMzFDNy43NyAxOC41NSA4LjIxIDE4LjY3IDguNzkgMTguNjdDOS4wMyAxOC42NyA5LjI3IDE4LjY2IDkuNTEgMTguNjRDOS43NSAxOC42MiA5LjkyIDE4LjU5IDEwLjAyIDE4LjU1VjIxLjg1QzkuODQgMjEuOTMgOS41NiAyMi4wMSA5LjE4IDIyLjA5QzguODIgMjIuMTcgOC4zNSAyMi4yMSA3Ljc3IDIyLjIxQzYuMzMgMjIuMjEgNS4xOSAyMS44MSA0LjM1IDIxLjAxQzMuNTEgMjAuMjEgMy4wOSAxOS4wOSAzLjA5IDE3LjY1VjEwLjc4SDAuNDJWNy4yNEgxLjE3QzEuOTUgNy4yNCAyLjUyIDcuMDIgMi44OCA2LjU4QzMuMjYgNi4xMiAzLjQ1IDUuNTYgMy40NSA0LjlWMi44M0g3LjA1VjcuMjRaTTEyLjQyMTQgMTcuOThDMTIuNDIxNCAxNy4zMiAxMi41MzE0IDE2Ljc0IDEyLjc1MTQgMTYuMjRDMTIuOTkxNCAxNS43MiAxMy4zMTE0IDE1LjI3IDEzLjcxMTQgMTQuODlDMTQuMTExNCAxNC41MSAxNC41NzE0IDE0LjIxIDE1LjA5MTQgMTMuOTlDMTUuNjMxNCAxMy43NyAxNi4yMTE0IDEzLjYxIDE2LjgzMTQgMTMuNTFMMjAuNDYxNCAxMi45N0MyMC44ODE0IDEyLjkxIDIxLjE3MTQgMTIuNzkgMjEuMzMxNCAxMi42MUMyMS40OTE0IDEyLjQxIDIxLjU3MTQgMTIuMTggMjEuNTcxNCAxMS45MkMyMS41NzE0IDExLjQgMjEuMzYxNCAxMC45NSAyMC45NDE0IDEwLjU3QzIwLjU0MTQgMTAuMTkgMTkuOTIxNCAxMCAxOS4wODE0IDEwQzE4LjIwMTQgMTAgMTcuNTIxNCAxMC4yNCAxNy4wNDE0IDEwLjcyQzE2LjU4MTQgMTEuMiAxNi4zMjE0IDExLjc2IDE2LjI2MTQgMTIuNEwxMi43MjE0IDExLjY1QzEyLjc4MTQgMTEuMDcgMTIuOTYxNCAxMC40OSAxMy4yNjE0IDkuOTFDMTMuNTYxNCA5LjMzIDEzLjk3MTQgOC44MSAxNC40OTE0IDguMzVDMTUuMDExNCA3Ljg5IDE1LjY1MTQgNy41MiAxNi40MTE0IDcuMjRDMTcuMTcxNCA2Ljk0IDE4LjA1MTQgNi43OSAxOS4wNTE0IDYuNzlDMjAuMjExNCA2Ljc5IDIxLjIwMTQgNi45NSAyMi4wMjE0IDcuMjdDMjIuODQxNCA3LjU3IDIzLjUwMTQgNy45OCAyNC4wMDE0IDguNUMyNC41MjE0IDkgMjQuODkxNCA5LjU5IDI1LjExMTQgMTAuMjdDMjUuMzUxNCAxMC45NSAyNS40NzE0IDExLjY2IDI1LjQ3MTQgMTIuNFYxOS42NkMyNS40NzE0IDIwLjA2IDI1LjQ5MTQgMjAuNDkgMjUuNTMxNCAyMC45NUMyNS41NzE0IDIxLjM5IDI1LjYxMTQgMjEuNzQgMjUuNjUxNCAyMkgyMS45OTE0QzIxLjk1MTQgMjEuOCAyMS45MTE0IDIxLjUzIDIxLjg3MTQgMjEuMTlDMjEuODUxNCAyMC44MyAyMS44NDE0IDIwLjUxIDIxLjg0MTQgMjAuMjNDMjEuNDYxNCAyMC44MSAyMC45MTE0IDIxLjMyIDIwLjE5MTQgMjEuNzZDMTkuNDkxNCAyMi4yIDE4LjU5MTQgMjIuNDIgMTcuNDkxNCAyMi40MkMxNi43MTE0IDIyLjQyIDE2LjAwMTQgMjIuMjkgMTUuMzYxNCAyMi4wM0MxNC43NDE0IDIxLjc5IDE0LjIxMTQgMjEuNDcgMTMuNzcxNCAyMS4wN0MxMy4zMzE0IDIwLjY1IDEyLjk5MTQgMjAuMTggMTIuNzUxNCAxOS42NkMxMi41MzE0IDE5LjEyIDEyLjQyMTQgMTguNTYgMTIuNDIxNCAxNy45OFpNMTguMzMxNCAxOS40NUMxOC43NTE0IDE5LjQ1IDE5LjE1MTQgMTkuNCAxOS41MzE0IDE5LjNDMTkuOTMxNCAxOS4xOCAyMC4yODE0IDE4Ljk5IDIwLjU4MTQgMTguNzNDMjAuODgxNCAxOC40NSAyMS4xMjE0IDE4LjEgMjEuMzAxNCAxNy42OEMyMS40ODE0IDE3LjI0IDIxLjU3MTQgMTYuNjkgMjEuNTcxNCAxNi4wM1YxNS4zN0wxOC4yNDE0IDE1Ljg4QzE3LjcyMTQgMTUuOTYgMTcuMjgxNCAxNi4xNSAxNi45MjE0IDE2LjQ1QzE2LjU4MTQgMTYuNzMgMTYuNDExNCAxNy4xNiAxNi40MTE0IDE3Ljc0QzE2LjQxMTQgMTguMTggMTYuNTcxNCAxOC41OCAxNi44OTE0IDE4Ljk0QzE3LjIxMTQgMTkuMjggMTcuNjkxNCAxOS40NSAxOC4zMzE0IDE5LjQ1Wk0zNy44OTMzIDEzLjQ1TDQzLjkyMzMgMjJIMzkuMDMzM0wzNS4xMzMzIDE2LjM2TDMzLjQ4MzMgMTguMVYyMkgyOS40OTMzVjAuMjc5OTk5SDMzLjQ4MzNWMTIuNzNMMzguNTgzMyA3LjI0SDQzLjgwMzNMMzcuODkzMyAxMy40NVpNNDUuMzUxMSAxNy45OEM0NS4zNTExIDE3LjMyIDQ1LjQ2MTEgMTYuNzQgNDUuNjgxMSAxNi4yNEM0NS45MjExIDE1LjcyIDQ2LjI0MTEgMTUuMjcgNDYuNjQxMSAxNC44OUM0Ny4wNDExIDE0LjUxIDQ3LjUwMTEgMTQuMjEgNDguMDIxMSAxMy45OUM0OC41NjExIDEzLjc3IDQ5LjE0MTEgMTMuNjEgNDkuNzYxMSAxMy41MUw1My4zOTExIDEyLjk3QzUzLjgxMTEgMTIuOTEgNTQuMTAxMSAxMi43OSA1NC4yNjExIDEyLjYxQzU0LjQyMTEgMTIuNDEgNTQuNTAxMSAxMi4xOCA1NC41MDExIDExLjkyQzU0LjUwMTEgMTEuNCA1NC4yOTExIDEwLjk1IDUzLjg3MTEgMTAuNTdDNTMuNDcxMSAxMC4xOSA1Mi44NTExIDEwIDUyLjAxMTEgMTBDNTEuMTMxMSAxMCA1MC40NTExIDEwLjI0IDQ5Ljk3MTEgMTAuNzJDNDkuNTExMSAxMS4yIDQ5LjI1MTEgMTEuNzYgNDkuMTkxMSAxMi40TDQ1LjY1MTEgMTEuNjVDNDUuNzExMSAxMS4wNyA0NS44OTExIDEwLjQ5IDQ2LjE5MTEgOS45MUM0Ni40OTExIDkuMzMgNDYuOTAxMSA4LjgxIDQ3LjQyMTEgOC4zNUM0Ny45NDExIDcuODkgNDguNTgxMSA3LjUyIDQ5LjM0MTEgNy4yNEM1MC4xMDExIDYuOTQgNTAuOTgxMSA2Ljc5IDUxLjk4MTEgNi43OUM1My4xNDExIDYuNzkgNTQuMTMxMSA2Ljk1IDU0Ljk1MTEgNy4yN0M1NS43NzExIDcuNTcgNTYuNDMxMSA3Ljk4IDU2LjkzMTEgOC41QzU3LjQ1MTEgOSA1Ny44MjExIDkuNTkgNTguMDQxMSAxMC4yN0M1OC4yODExIDEwLjk1IDU4LjQwMTEgMTEuNjYgNTguNDAxMSAxMi40VjE5LjY2QzU4LjQwMTEgMjAuMDYgNTguNDIxMSAyMC40OSA1OC40NjExIDIwLjk1QzU4LjUwMTEgMjEuMzkgNTguNTQxMSAyMS43NCA1OC41ODExIDIySDU0LjkyMTFDNTQuODgxMSAyMS44IDU0Ljg0MTEgMjEuNTMgNTQuODAxMSAyMS4xOUM1NC43ODExIDIwLjgzIDU0Ljc3MTEgMjAuNTEgNTQuNzcxMSAyMC4yM0M1NC4zOTExIDIwLjgxIDUzLjg0MTEgMjEuMzIgNTMuMTIxMSAyMS43NkM1Mi40MjExIDIyLjIgNTEuNTIxMSAyMi40MiA1MC40MjExIDIyLjQyQzQ5LjY0MTEgMjIuNDIgNDguOTMxMSAyMi4yOSA0OC4yOTExIDIyLjAzQzQ3LjY3MTEgMjEuNzkgNDcuMTQxMSAyMS40NyA0Ni43MDExIDIxLjA3QzQ2LjI2MTEgMjAuNjUgNDUuOTIxMSAyMC4xOCA0NS42ODExIDE5LjY2QzQ1LjQ2MTEgMTkuMTIgNDUuMzUxMSAxOC41NiA0NS4zNTExIDE3Ljk4Wk01MS4yNjExIDE5LjQ1QzUxLjY4MTEgMTkuNDUgNTIuMDgxMSAxOS40IDUyLjQ2MTEgMTkuM0M1Mi44NjExIDE5LjE4IDUzLjIxMTEgMTguOTkgNTMuNTExMSAxOC43M0M1My44MTExIDE4LjQ1IDU0LjA1MTEgMTguMSA1NC4yMzExIDE3LjY4QzU0LjQxMTEgMTcuMjQgNTQuNTAxMSAxNi42OSA1NC41MDExIDE2LjAzVjE1LjM3TDUxLjE3MTEgMTUuODhDNTAuNjUxMSAxNS45NiA1MC4yMTExIDE2LjE1IDQ5Ljg1MTEgMTYuNDVDNDkuNTExMSAxNi43MyA0OS4zNDExIDE3LjE2IDQ5LjM0MTEgMTcuNzRDNDkuMzQxMSAxOC4xOCA0OS41MDExIDE4LjU4IDQ5LjgyMTEgMTguOTRDNTAuMTQxMSAxOS4yOCA1MC42MjExIDE5LjQ1IDUxLjI2MTEgMTkuNDVaTTY5LjI2MyAzLjU4QzY5LjA0MyAzLjU4IDY4LjgwMyAzLjYxIDY4LjU0MyAzLjY3QzY4LjMwMyAzLjczIDY4LjA4MyAzLjg0IDY3Ljg4MyA0QzY3LjY4MyA0LjE0IDY3LjUxMyA0LjM0IDY3LjM3MyA0LjZDNjcuMjUzIDQuODYgNjcuMTkzIDUuMiA2Ny4xOTMgNS42MlY3LjI0SDcwLjUyM1YxMC42Nkg2Ny4xOTNWMjJINjMuMTczVjEwLjY2SDYwLjcxM1Y3LjI0SDYzLjE3M1Y1LjU2QzYzLjE3MyA0LjcyIDYzLjI5MyAzLjk3IDYzLjUzMyAzLjMxQzYzLjc5MyAyLjYzIDY0LjE1MyAyLjA1IDY0LjYxMyAxLjU3QzY1LjA5MyAxLjA5IDY1LjY2MyAwLjcxOTk5OSA2Ni4zMjMgMC40NTk5OThDNjYuOTgzIDAuMTk5OTk5IDY3LjcyMyAwLjA2OTk5OTggNjguNTQzIDAuMDY5OTk5OEM2OC45NjMgMC4wNjk5OTk4IDY5LjM1MyAwLjA5OTk5OTQgNjkuNzEzIDAuMTU5OTk5QzcwLjA5MyAwLjIxOTk5OSA3MC4zNjMgMC4yODk5OTkgNzAuNTIzIDAuMzdWMy43M0M3MC40MjMgMy42OSA3MC4yNzMgMy42NiA3MC4wNzMgMy42NEM2OS44NzMgMy42IDY5LjYwMyAzLjU4IDY5LjI2MyAzLjU4Wk04Mi43NzYzIDIyQzgyLjczNjMgMjEuODQgODIuNzA2MyAyMS42MSA4Mi42ODYzIDIxLjMxQzgyLjY2NjMgMjEuMDEgODIuNjU2MyAyMC43MSA4Mi42NTYzIDIwLjQxQzgyLjI1NjMgMjEuMTEgODEuNjY2MyAyMS42MiA4MC44ODYzIDIxLjk0QzgwLjEyNjMgMjIuMjQgNzkuMzU2MyAyMi4zOSA3OC41NzYzIDIyLjM5Qzc3LjY3NjMgMjIuMzkgNzYuODc2MyAyMi4yNCA3Ni4xNzYzIDIxLjk0Qzc1LjQ5NjMgMjEuNjIgNzQuOTE2MyAyMS4yIDc0LjQzNjMgMjAuNjhDNzMuOTU2MyAyMC4xNiA3My41ODYzIDE5LjU1IDczLjMyNjMgMTguODVDNzMuMDg2MyAxOC4xMyA3Mi45NjYzIDE3LjM3IDcyLjk2NjMgMTYuNTdWNy4yNEg3Ni45NTYzVjE1Ljc2Qzc2Ljk1NjMgMTYuNiA3Ny4xNjYzIDE3LjMxIDc3LjU4NjMgMTcuODlDNzguMDI2MyAxOC40NSA3OC43MTYzIDE4LjczIDc5LjY1NjMgMTguNzNDODAuNTU2MyAxOC43MyA4MS4yNDYzIDE4LjQ2IDgxLjcyNjMgMTcuOTJDODIuMjA2MyAxNy4zOCA4Mi40NDYzIDE2LjY4IDgyLjQ0NjMgMTUuODJWNy4yNEg4Ni40MzYzVjE5LjMzQzg2LjQzNjMgMTkuOTEgODYuNDQ2MyAyMC40NCA4Ni40NjYzIDIwLjkyQzg2LjUwNjMgMjEuMzggODYuNTQ2MyAyMS43NCA4Ni41ODYzIDIySDgyLjc3NjNaTTkwLjY5NDUgMjJWMC4yNzk5OTlIOTQuNjg0NVYyMkg5MC42OTQ1WiIgZmlsbD0iIzE4MzAyOCIvPgo8L3N2Zz4K" />
+              </div>
+          </logo>
+          <enterprise>
+              <div style='font-size:7pt;margin-top:53pt;'>
+                  FWD Takaful Berhad, Registration No: 200601011780 (731530-M)
+              </div>
+              <div style='font-size:7pt'>
+                  Level 21, Mercu 2, No.3, Jalan Bangsar KL Eco City, 59200 Kuala Lumpur | (T) 03 2771 7888 | (F) 03 2710 7800 | fwd.com.my
+              </div>
+          </enterprise>
+          <slogan>
+              <div class='BoldFont' style='font-size:13pt;position:relative;display: inline-block;'>
+              Celebrate living
+              <span class='tm'>TM</span>
+              </div>
+              <div style='font-size:13pt'>fwd.com.my</div>
+              <div class='pageNumClass'>Page / <i>Muka Surat</i> </div>
+          </slogan>
+          <page-after id="p1">
+              <div style="font-size:12pt"><div style="width:30%;float:right;margin-bottom:-3%"><div style="font-size:8pt;transform:scale(0.7)"><div style="color:#E87721;white-space:nowrap">FWD Takaful Berhad<br/>Registration No.200601011780 (731530-M)</div><div style="margin-top:5%">Level 21, Mercu 2,<br/>No. 3, Jalan Bangsar, KL Eco City,<br/>59200 Kuala Lumpur<br/></div><div style="margin-top:5%"><p style="color:#E87721;display:inline">P</p>  603 2771 7888<br/><p style="color:#E87721;display:inline">F</p>  603 2710 7800<br/></div><div style="margin-top:5%">fwd.com.my</div></div></div><div style="clear:both;width:100%"><div style="padding-top:30pt">Dear / <i>Kepada</i> ${policyOwnerName},</div></div><div style="margin-top:2%"><div style="line-height:1.25"><div class="BoldFont" style="font-size:12pt">Conditional Offer Letter</div><div style="margin-bottom:10pt"><i style="font-size:12pt">Surat Tawaran Bersyarat</i></div><div style="border-style:solid;border-color:#379694;border-width:1px;border-left:none;border-right:none"><div style="line-height:1.5"><div><div style="width:29%;display:inline-block"><div><span>Application No. / </span><i>No. Permohonan</i>:</div></div><div style="width:41%;display:inline-block"><div>${applicationNo}</div></div><div style="width:30%;display:inline-block"><div style="width:40%;display:inline-block"><span>Date / </span><i>Tarikh</i>:</div><div style="width:60%;display:inline-block"><div>${letterDate}</div></div></div></div><div><div style="width:29%;display:inline-block;vertical-align:top"><div><span>Certificate No. / </span><i>No. Sijil</i>:</div></div><div style="width:71%;display:inline-block"><div>${policyNo}</div></div></div><div><div style="width:29%;display:inline-block;vertical-align:top"><div><span>Certificate Owner / </span><i>Pemilik Sijil</i>:</div></div><div style="width:71%;display:inline-block"><div>${policyOwnerName}</div></div></div><div><div style="width:29%;display:inline-block;vertical-align:top"><div><span>Person Covered</span><i> / Orang Dilindungi</i>:</div></div><div style="width:71%;display:inline-block"><div>${insuredNameList}</div></div></div><div><div style="width:29%;display:inline-block;vertical-align:top"><div><span>Product Name</span><i> / Nama Produk</i>:</div></div><div style="width:71%;display:inline-block"><div>${policyPlanName}</div></div></div></div></div><div style="margin-top:1%" class="NoPageBreakSection"><div>We would like to thank you for your trust and choice.</div><div><i>Kami ingin mengucapkan terima kasih atas kepercayaan dan pilihan anda.</i></div></div><div style="margin-top:1%"><div style="width:99.7"><div><div style="margin-top:1%" class="NoPageBreakSection"><div style="font-size:10pt">We have reviewed your takaful application and are pleased to inform that your application is approved subject to the terms and conditions stated in this letter:</div><div><i style="margin-top:10pt">Kami telah menyemak permohonan takaful anda dan sukacita kami maklumkan permohonan anda telah diluluskan tertakluk kepada terma dan syarat yang dinyatakan dalam surat ini:</i></div></div><div style="margin-top:1%"></div><div class="NoPageBreakTr"><table border="1" style="word-break:break-all"><tr style="color:white;line-height:1.25;background:#E37427"><th style="text-align:left;vertical-align:baseline" width="15%"><div class="BoldFont">Coverage and Supplementary Benefit</div><div><i>Perlindungan dan Manfaat Tambahan </i></div></th><th style="text-align:left;vertical-align:baseline" width="15%"><div class="BoldFont">Coverage For</div><div><i>Perlindungan ke atas</i></div></th><th style="text-align:left;vertical-align:baseline" width="14%"><div class="BoldFont">Sum At Risk (RM)/Sum Covered (RM)/ Plan Number</div><div><i>Jumlah Risiko (RM)/ Jumlah Dilindungi (RM)/ Nombor Pelan</i></div></th><th style="text-align:left;vertical-align:baseline" width="14%"><div class="BoldFont">Contribution Term (Years)</div><div><i>Tempoh Sumbangan (Tahun)</i></div></th><th style="text-align:left;vertical-align:baseline" width="14%"><div class="BoldFont">Modal Contribution (RM)</div><div><i>Sumbangan Modal (RM)</i></div></th><th style="text-align:left;vertical-align:baseline" width="14%"><div class="BoldFont">Extra Contribution (RM) </div><div><i>Sumbangan Tambahan (RM)</i></div></th><th style="text-align:left;vertical-align:baseline" width="14%"><div class="BoldFont">Total Contribution to be paid (RM) </div><div><i>Jumlah Sumbangan perlu dibayar (RM)</i></div></th></tr><#if agencyCoverageTableList?has_content><#list agencyCoverageTableList as coverageItem><tr><td>${coverageItem.coverageNameTable}</td><td>${coverageItem.coverageInsuredTable}</td><td>${coverageItem.agencyCovVarTable}</td><td>${coverageItem.coveragePeriodTable}</td><td>${coverageItem.coverageBasePremiumTable}</td><td>${coverageItem.coverageLoadedPremiumTable}</td><td>${coverageItem.coverageTotalPremiumTable}</td></tr></#list><#else><tr><td>N.A.</td><td>N.A.</td><td>N.A.</td><td>N.A.</td><td>N.A.</td><td>N.A.</td><td>N.A.</td></tr></#if></table></div></div></div><br/><div style="width:99.7%"><div class="NoPageBreakSection"><div style="margin-top:1%"><table class="TableTitle" style="background:#E37427;border:0"><th style="font-size:14pt;color:white;line-height:1.25"><div style="text-align:left;font-family:FWD Circular TT Bold"><div class="BoldFont">Descriptions<i> / Deskripsi</i></div></div></th></table></div><table border="1"><tr><td width="40%"><div>Frequency of contribution

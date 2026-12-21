@@ -1,0 +1,19 @@
+{
+  "id": "git-sync-branch",
+  "type": "tool",
+  "name": "Git Sync Branch",
+  "description": "Sync the email-template repo to the base branch (checkout master + pull) and then checkout/create the working branch. If `branch` is passed and already exists, it is reused directly (no master pull) to support one branch covering multiple templateCode changes. Otherwise the branch name is computed as `{branchType}/{jiraNo}_{author}_{shortMsg}`; if that exact branch exists it's reused. Safety gate: if OTHER branches already exist containing `jiraNo` but none match the computed name, this throws instead of silently forking a new branch from master (prevents fragmenting work already in progress) — pass `branch` to reuse one of them, or `confirmNewBranch:true` to proceed anyway.",
+  "inputSchema": {
+    "branchType": "string (required when branch not passed) — 'feature' or 'hotfix'",
+    "jiraNo": "string (required when branch not passed) — e.g. VNNB-4713",
+    "author": "string (optional) — defaults to config.branchAuthor",
+    "shortMsg": "string (required when branch not passed) — short camelCase description",
+    "branch": "string (optional) — reuse/create this exact branch name instead of the computed one",
+    "confirmNewBranch": "boolean (optional, default false) — set true to bypass the existing-branches-for-this-jiraNo safety gate and create a new branch anyway"
+  },
+  "outputSchema": {
+    "currentBranch": "string — the branch now checked out",
+    "created": "boolean — whether a new branch was created",
+    "reused": "boolean — whether an existing branch was checked out as-is"
+  }
+}

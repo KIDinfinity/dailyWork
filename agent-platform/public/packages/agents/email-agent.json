@@ -1,0 +1,85 @@
+{
+  "id": "email-agent",
+  "type": "agent",
+  "name": "Email Agent",
+  "description": "Develops FWD email-template templates (email HTML or attachment/PDF components) from a requirement Word document. Syncs the email-template repo to a working branch, parses the requirement, develops/diffs the target template, reviews for 100% content/wording accuracy, then commits (push is opt-in and defaults to off). See prompt/email_agent_design.md for the full design.",
+  "availableWorkflows": ["email-workflow", "attachment-workflow"],
+  "availableSkills": [
+    "repo-sync", "requirement-intake", "email-template-dev",
+    "attachment-template-dev", "template-review", "branch-submit"
+  ],
+  "availableTools": [
+    "git-sync-branch", "git-diff-status", "git-commit", "git-push-branch",
+    "path-resolver", "fs-read-file", "fs-write-file", "fs-copy-template", "fs-list-dir",
+    "word-parse", "html-diff-compare"
+  ],
+  "allowedModels": ["DeepSeek-V4-Pro"],
+  "defaultModel": "DeepSeek-V4-Pro",
+  "inputFields": [
+    {
+      "name": "type",
+      "label": "Type",
+      "type": "select",
+      "required": true,
+      "options": ["email", "attachment"],
+      "description": "Which part of the template to develop."
+    },
+    {
+      "name": "templateCode",
+      "label": "Template Code",
+      "type": "string",
+      "required": true,
+      "description": "Target template code, e.g. Conditional_Acceptance_Notice_Email_MHIT."
+    },
+    {
+      "name": "region",
+      "label": "Region",
+      "type": "select",
+      "required": true,
+      "options": ["GALAXY", "ID", "KH", "MY", "PH", "TH", "VN", "SMART"]
+    },
+    {
+      "name": "jiraNo",
+      "label": "Jira No",
+      "type": "string",
+      "required": true,
+      "description": "Jira ticket key, used for the working branch name, e.g. MYNB-7127."
+    },
+    {
+      "name": "wordPath",
+      "label": "Word Requirement Path",
+      "type": "string",
+      "required": true,
+      "description": "Absolute path to the requirement .docx file."
+    },
+    {
+      "name": "baseTemplate",
+      "label": "Base Template (optional)",
+      "type": "string",
+      "required": false,
+      "description": "A similar existing templateCode to copy/map from. Leave empty to diff/create standalone."
+    },
+    {
+      "name": "branch",
+      "label": "Existing Branch (optional)",
+      "type": "string",
+      "required": false,
+      "description": "Reuse this exact branch if it already exists (e.g. when one branch covers multiple templateCode changes). Leave empty to use the standard feature|hotfix/{jiraNo}_{author}_{shortMsg} naming."
+    },
+    {
+      "name": "branchType",
+      "label": "Branch Type",
+      "type": "select",
+      "required": false,
+      "options": ["feature", "hotfix"],
+      "default": "feature"
+    },
+    {
+      "name": "shortMsg",
+      "label": "Short Message (optional)",
+      "type": "string",
+      "required": false,
+      "description": "camelCase short description for the branch name. Auto-derived from templateCode when left empty."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "jira-fetch",
+  "type": "tool",
+  "name": "Jira Fetch",
+  "description": "Fetch Jira ticket content including summary, description, status, assignee, labels, components, comments, and attachments. Returns the full issue data as JSON.",
+  "inputSchema": {
+    "ticketKey": "string (required) — Jira ticket key, e.g. NBID-4013",
+    "refresh": "boolean (optional) — Force re-fetch from Jira API even if cached data exists. Default: false"
+  },
+  "outputSchema": {
+    "issue": "object — Full Jira issue JSON from REST API v3",
+    "summary": "string — Issue summary/title",
+    "description": "string — Issue description",
+    "status": "string — Current status",
+    "assignee": "string — Assignee display name",
+    "reporter": "string — Reporter display name",
+    "labels": "array — List of labels",
+    "components": "array — List of components",
+    "issueType": "string — Issue type (Bug, Story, Task, etc.)",
+    "priority": "string — Priority level",
+    "comments": "array — List of comments with author, body, created date",
+    "attachments": "array — List of attachments with filename, size, mimeType, download URL",
+    "created": "string — ISO timestamp of creation",
+    "updated": "string — ISO timestamp of last update"
+  }
+}

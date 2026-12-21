@@ -1,0 +1,12 @@
+{
+  "id": "git-diff-status",
+  "type": "tool",
+  "name": "Git Diff Status",
+  "description": "Get the current branch, working-tree status (git status --porcelain) and a diff summary (git diff --stat) for the email-template repo.",
+  "inputSchema": {},
+  "outputSchema": {
+    "currentBranch": "string",
+    "changedFiles": "array — { status, file } for each changed path",
+    "diffStat": "string — raw `git diff --stat` output"
+  }
+}

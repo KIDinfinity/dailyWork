@@ -1,0 +1,13 @@
+{
+  "id": "query-user",
+  "type": "tool",
+  "name": "Query User",
+  "description": "Retrieve user information",
+  "inputSchema": {
+    "userId": "string"
+  },
+  "outputSchema": {
+    "name": "string",
+    "email": "string"
+  }
+}

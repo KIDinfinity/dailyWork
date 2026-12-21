@@ -1,0 +1,7 @@
+{
+  "id": "code-review-findings",
+  "type": "skill",
+  "name": "Code Review Findings",
+  "description": "Review code changes (from git-multi-repo-status diffs) against the acceptance criteria extracted from the Jira ticket. Produces structured findings categorized by severity: P0 (blocker — AC not met, missing critical functionality), P1 (major — partial AC gap, potential bug), P2 (minor — code quality, naming, style), P3 (suggestion — optimization, refactoring ideas). Each finding includes: severity, file/location, description, AC reference, and suggested fix.",
+  "tools": ["git-multi-repo-status", "fs-read-file"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "word-parse",
+  "type": "tool",
+  "name": "Word Parse",
+  "description": "Parse a requirement Word (.docx) document (wordPath) into structured sections split by heading, for use as the source of truth during template development and review.",
+  "inputSchema": {
+    "wordPath": "string (required) — absolute path to the .docx requirement document"
+  },
+  "outputSchema": {
+    "sections": "array — { title, text } for each heading-delimited section",
+    "rawMarkdown": "string — full document converted to markdown",
+    "warnings": "array — mammoth conversion warnings, if any"
+  }
+}

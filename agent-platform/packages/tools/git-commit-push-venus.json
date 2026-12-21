@@ -1,0 +1,17 @@
+{
+  "id": "git-commit-push-venus",
+  "type": "tool",
+  "name": "Git Commit & Push (Venus Misc)",
+  "description": "Stage all changes in the venus-misc repo, commit with message '{jiraNo} frank_addMisc{msg}_aiV{index}', and push the current branch to origin.\n\nCommit message _aiV{index} auto-increment rule:\n1. Before committing, run `git log --oneline -100` to fetch the last 100 commit messages.\n2. Search for commits whose message starts with the same jiraNo and ends with `_aiV{N}`.\n3. If found, reuse the same commit message prefix (including msg), and increment the index: use the highest N found + 1.\n4. If no matching commit found, start from _aiV0.\n\nNever force push — always uses regular push. Refuses to operate on protected branches (presit, sit, uat, master, nb-uat).",
+  "inputSchema": {
+    "jiraNo": "string (required) — Jira ticket key for the commit message, e.g. VENUS-18477",
+    "msg": "string (required) — short description for the commit message, e.g. fullNameConfig"
+  },
+  "outputSchema": {
+    "committed": "boolean — whether changes were committed",
+    "sha": "string|null — commit SHA, or null if nothing to commit",
+    "pushed": "boolean — whether the branch was pushed",
+    "branch": "string — the branch that was pushed",
+    "remoteUrl": "string — origin remote URL"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "excel-prepare",
+  "type": "tool",
+  "name": "Excel Prepare",
+  "description": "Prepare an i18n Excel file for upload. If excelPath is provided, validates it exists and returns the path. Otherwise, reads the Excel template (venus_misc.misc_dict.xlsx), writes the i18n data (typeCode, dictCode, dictName, language, optional order) into it, and saves to a temp file. Language defaults to en-US; use ja-JP for Japanese, th-TH for Thai.",
+  "inputSchema": {
+    "excelPath": "string (optional) — absolute path to a pre-prepared Excel file. If provided, skips data writing and returns this path directly.",
+    "typeCode": "string (required when excelPath not provided) — the type_code value",
+    "dictCode": "string (required when excelPath not provided) — the dict_code value",
+    "dictName": "string (required when excelPath not provided) — the dict_name value",
+    "language": "string (optional, default 'en-US') — language code: en-US, ja-JP, th-TH, zh-CN, zh-HK",
+    "order": "string (optional) — order number for sorting"
+  },
+  "outputSchema": {
+    "excelPath": "string — absolute path to the prepared Excel file ready for upload",
+    "skipped": "boolean — true if excelPath was provided and used directly"
+  }
+}

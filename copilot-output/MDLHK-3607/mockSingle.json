@@ -1,0 +1,2119 @@
+{
+  "success": true,
+  "type": null,
+  "warnData": null,
+  "resultData": {
+    "taskId": "1000796355",
+    "processInstanceId": "1000796331",
+    "processDefId": "HK_POS_001:1:600998b9-8961-11f0-95f9-02a5545c0f5d",
+    "caseCategory": "HK_POS_CTG001",
+    "taskDefKey": "HK_POS_ACT002",
+    "activityName": "Manual Assessment",
+    "assignee": "HKPOS01",
+    "taskStatus": "todo",
+    "pageController": "HK_POS_CTG001-page02",
+    "startTime": "2026-12-11T10:48:05.837+0000",
+    "endTime": null,
+    "duration": null,
+    "batchNo": null,
+    "businessNo": "S202612110185",
+    "insured": null,
+    "dueDate": null,
+    "urgent": null,
+    "rejected": false,
+    "taskOrder": 0,
+    "caseDueDate": null,
+    "submissionDate": "2026-12-11T10:48:14.000+0000",
+    "submissionChannel": "Paper",
+    "procActOrder": 3,
+    "assessmentType": null,
+    "submissionId": null,
+    "initialDataInherit": 0,
+    "inheritSource": 0,
+    "editFlag": "00",
+    "inquiryBusinessNo": "S202612110185",
+    "createLocation": "01",
+    "isEditPage": true,
+    "customerType": "CUS002,CUS023",
+    "partyId": "35746810",
+    "withdraw": null,
+    "notWait": null,
+    "caseStatus": null,
+    "businessCode": "BIZ002",
+    "companyCode": "2",
+    "enableInvestigation": false,
+    "originalSubmissionDate": null,
+    "caseType": "InProgress",
+    "autoActivity": null,
+    "activityKey": "HK_POS_ACT002",
+    "caseNo": "1000796331",
+    "businessType": "SRV002",
+    "caseCreationTime": "2026-12-11T10:48:05.809+0000",
+    "brotherTaskList": [],
+    "activityButtonList": [
+      {
+        "buttonId": "HK_POS_CTG001-button0201",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "submit",
+        "buttonName": "Submit",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 1,
+        "afterHook": "back",
+        "activityButtonServiceList": [
+          {
+            "activityButtonId": "HK_POS_CTG001-button0201",
+            "buttonParams": null,
+            "buttonServiceUrl": "/api/bpm/task/validateSubmission",
+            "buttonServiceOrder": 1,
+            "triggerSnapshot": 0,
+            "actionType": null
+          },
+          {
+            "activityButtonId": "HK_POS_CTG001-button0201",
+            "buttonParams": "{\"operationType\":\"submit\",\"taskId\":\"$taskId\",\"caseNo\":\"$processInstanceId\",\"activityKey\":\"$activityKey\",\"caseCategory\":\"$caseCategory\",\"activityVariables\":{\"isReject\" : \"N\"}}",
+            "buttonServiceUrl": "/api/navigator/cases/submit",
+            "buttonServiceOrder": 2,
+            "triggerSnapshot": 0,
+            "actionType": null
+          },
+          {
+            "activityButtonId": "HK_POS_CTG001-button0201",
+            "buttonParams": null,
+            "buttonServiceUrl": "/api/navigator/task/snapshot",
+            "buttonServiceOrder": 3,
+            "triggerSnapshot": 0,
+            "actionType": null
+          }
+        ],
+        "isMore": null
+      },
+      {
+        "buttonId": "HK_POS_CTG001-button0205",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "save",
+        "buttonName": "Save",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 5,
+        "afterHook": null,
+        "activityButtonServiceList": [
+          {
+            "activityButtonId": "HK_POS_CTG001-button0205",
+            "buttonParams": null,
+            "buttonServiceUrl": "/api/navigator/task/snapshot",
+            "buttonServiceOrder": 1,
+            "triggerSnapshot": 0,
+            "actionType": null
+          }
+        ],
+        "isMore": null
+      },
+      {
+        "buttonId": "HK_POS_CTG001-button0206",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "cancel",
+        "buttonName": "Cancel",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 6,
+        "afterHook": "closeWin",
+        "activityButtonServiceList": [
+          {
+            "activityButtonId": "HK_POS_CTG001-button0206",
+            "buttonParams": "{\"cancelOperationType\":\"cancel\",\"withdrawOperationType\":\"withdraw\",\"caseNo\":\"$processInstanceId\",\"caseCategory\":\"$caseCategory\",\"businessNo\":\"$businessNo\",\"inquiryBusinessNo\":\"$inquiryBusinessNo\",\"taskId\":\"$taskId\",\"informationReasonCode\":\"$informationReasonCode\"}\r\n",
+            "buttonServiceUrl": "/api/navigator/cases/doBusinessByInformation",
+            "buttonServiceOrder": 1,
+            "triggerSnapshot": 1,
+            "actionType": null
+          }
+        ],
+        "isMore": null
+      },
+      {
+        "buttonId": "HK_POS_CTG001-button0209",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "escalate",
+        "buttonName": "Escalate",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 9,
+        "afterHook": "closeWin",
+        "activityButtonServiceList": [
+          {
+            "activityButtonId": "HK_POS_CTG001-button0209",
+            "buttonParams": null,
+            "buttonServiceUrl": "",
+            "buttonServiceOrder": 1,
+            "triggerSnapshot": 0,
+            "actionType": null
+          }
+        ],
+        "isMore": null
+      },
+      {
+        "buttonId": "HK_POS_CTG001-button0210",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "pend",
+        "buttonName": "Return to Pending",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 10,
+        "afterHook": "reload",
+        "activityButtonServiceList": [
+          {
+            "activityButtonId": "HK_POS_CTG001-button0210",
+            "buttonParams": "{\"taskId\":\"$taskId\",\"taskStatus\":\"pending\"}",
+            "buttonServiceUrl": "/api/navigator/task/switchTaskStatus",
+            "buttonServiceOrder": 1,
+            "triggerSnapshot": 0,
+            "actionType": null
+          }
+        ],
+        "isMore": null
+      },
+      {
+        "buttonId": "HK_POS_CTG001-button0225",
+        "pageController": "HK_POS_CTG001-page02",
+        "buttonCode": "split",
+        "buttonName": "Split Case",
+        "activityStatus": "todo",
+        "checkInformationApiUrl": null,
+        "preSubmitValidationUrl": null,
+        "buttonServiceOrder": 30,
+        "afterHook": null,
+        "activityButtonServiceList": [],
+        "isMore": null
+      }
+    ],
+    "businessData": {
+      "transactionLevel": "P",
+      "gmtModified": "2026-12-11T02:48:41.000+0000",
+      "mainPolicyId": "42035778",
+      "activityKey": "HK_POS_ACT002",
+      "ownerFullName": "vBdCollins-Swanson",
+      "transactionTypes": [
+        {
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "creator": "HKPOS01",
+          "businessProcessId": "T202612110140",
+          "applyToPolicyBOList": [
+            {
+              "billingFrequency": "M",
+              "riskCommencementDate": "2023-03-30T16:00:00.000+0000",
+              "gmtModified": "2026-12-11T10:48:32.000+0000",
+              "contractType": "UCY",
+              "externalSystemInfoList": [],
+              "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+              "servicingAgentId": "a8990572-74dd-5330-b90c-f281e2770f4f",
+              "groupId": "",
+              "modifier": "0",
+              "coverageList": [
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Life Impact Benefit (200%SI)",
+                  "sumAssured": 75000,
+                  "premium": 0,
+                  "productCode": "UCYL",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "09",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "09"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Critical Medical Care Benefit (20%SI)",
+                  "sumAssured": 7500,
+                  "premium": 0,
+                  "productCode": "UCYM",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "07",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "07"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Add. Designated Cancer (25%SI",
+                  "sumAssured": 9375,
+                  "premium": 0,
+                  "productCode": "UCYD",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "02",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "02"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Benign Tumor Benefit  (30%SI)",
+                  "sumAssured": 11250,
+                  "premium": 0,
+                  "productCode": "UCYT",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "04",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "04"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Multiple Non-cancer Benefit",
+                  "sumAssured": 187500,
+                  "premium": 0,
+                  "productCode": "UCYC",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "10",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "10"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 616.92,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Crisis OneCover Prime - 10 Pay",
+                  "sumAssured": 37500,
+                  "premium": 616.92,
+                  "productCode": "UCY0",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "00",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "00"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Extended Critical Medical Care Benefit (100%SI)",
+                  "sumAssured": 37500,
+                  "premium": 0,
+                  "productCode": "UCYN",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "08",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "08"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Add. Covr. Benefit(90/60%SI)",
+                  "sumAssured": 0,
+                  "premium": 0,
+                  "productCode": "UCYA",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "01",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "01"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Basic Original SI (100%SI)",
+                  "sumAssured": 37500,
+                  "premium": 0,
+                  "productCode": "UCYI",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "03",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "03"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Multiple Cancer Benefit",
+                  "sumAssured": 187500,
+                  "premium": 0,
+                  "productCode": "UCYB",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "05",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "05"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Cancer Booster Benefit (20%SI)",
+                  "sumAssured": 7500,
+                  "premium": 0,
+                  "productCode": "UCYO",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "06",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "06"
+                }
+              ],
+              "policyNo": "42035778",
+              "premiumStatus": "PP",
+              "policyStatus": "IF",
+              "srvNo": "S202612110185",
+              "totalModePremium": 616.92,
+              "paidToDate": "2026-05-30T16:00:00.000+0000",
+              "id": "214dff5c-b193-4237-8375-855ebd8decc5",
+              "policyRisk": [
+                {
+                  "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                  "riskLevel": "M",
+                  "policyId": "42035778",
+                  "riskMessage": "Medium Risk"
+                }
+              ],
+              "vip": "N",
+              "companyCode": "2",
+              "basicPlanName": "COC Prime",
+              "creator": "HKPOS01",
+              "markInId": "2232701",
+              "transactionSubTypeCode": "",
+              "policyNoteList": [],
+              "dispatchAddress": [
+                {
+                  "systemAddressId": "11164097",
+                  "policyId": "42035778",
+                  "addressId": "7da193e9-f311-58cd-a005-5ec7341b28fa"
+                }
+              ],
+              "extendInfo": {
+                "irrevocableBeneficiaryFlag": "N",
+                "ciesInd": "N",
+                "correspondenceNamePreference": "E",
+                "premiumFinancingFlag": "N",
+                "yearlyByCreditCard": "N",
+                "trustOwnerInd": "--",
+                "electronicCommunicationInd": "N"
+              },
+              "gmtCreate": "2026-12-11T10:48:32.000+0000",
+              "paymentList": [
+                {
+                  "mandateStatus": "10",
+                  "paymentMethod": "BTR",
+                  "currencyCode": "HKD",
+                  "paymentDirection": "IN"
+                }
+              ],
+              "txTypeId": "944c1af8-5b84-4238-8c90-ff34a53d016e",
+              "deleted": 0,
+              "policyId": "42035778",
+              "nfo": "",
+              "currencyCode": "USD"
+            }
+          ],
+          "orderNo": 1,
+          "srvTransactionType": {
+            "transactionTypeCategory": "Minor",
+            "gmtModified": "2026-11-06T06:31:49.000+0000",
+            "creator": "MDLHK-1294",
+            "transId": "ZZZ20261021061532",
+            "modifier": "MDLHK-2662",
+            "isUnitLink": 0,
+            "clientLevel": 0,
+            "needUW": 0,
+            "transactionTypeCode": "SRV002",
+            "gmtCreate": "2026-10-20T16:00:00.000+0000",
+            "transactionTypeName": "Change of Billing Details",
+            "cft": 0,
+            "applyTo": "Y",
+            "regionCode": "HK",
+            "deleted": 0,
+            "pvCheck": "0",
+            "financialFlag": 0,
+            "payment": "N",
+            "id": "35a2dc88-851d-4952-9fb9-0e0826090e84",
+            "clientLevelFlag": 0
+          },
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "comTransactionData": {
+            "txTypeId": "944c1af8-5b84-4238-8c90-ff34a53d016e",
+            "srvNo": "S202612110185",
+            "policyInfoChangeList": [
+              {
+                "premiumShortfall": {},
+                "applicableList": [
+                  {
+                    "companyCode": "2",
+                    "policyId": "42035778"
+                  }
+                ],
+                "renewalPayType": "R",
+                "suspenseBalances": {
+                  "miscSuspense": {},
+                  "paymentSuspense": {},
+                  "levySuspense": {},
+                  "premiumSuspense": {}
+                },
+                "policyPremiums": {},
+                "paymentArrangements": [
+                  {
+                    "paymentUsage": "R",
+                    "paymentMethod": "CCD",
+                    "creditCardMandate": {
+                      "mandateEffectiveDate": "2026-07-28",
+                      "action": "ADD"
+                    },
+                    "paymentInstrumentId": "74ccba07-3ba2-4b95-8f42-c7ad2c94078b"
+                  }
+                ],
+                "existingAmountsDue": {}
+              }
+            ],
+            "id": "d876107d-e96b-459e-8fa8-4f681761067b",
+            "transactionInfo": {
+              "policyPaymentInstrumentReferences": [],
+              "policyTransactionSubTypeList": [
+                {
+                  "companyCode": "2",
+                  "policyId": "42035778",
+                  "markInId": "2232701",
+                  "transactionSubTypeCode": ""
+                }
+              ]
+            },
+            "customerInfoChangeList": [
+              {
+                "creditCardList": [
+                  {
+                    "creditCardHolderName": "",
+                    "creditCardId": "74ccba07-3ba2-4b95-8f42-c7ad2c94078b",
+                    "creditCardExpiryDate": "12/2026"
+                  }
+                ],
+                "applicableList": [],
+                "bankList": []
+              }
+            ]
+          },
+          "comTransactionDataUI": {
+            "changeOfAddressSection": {
+              "clientAddressList": []
+            },
+            "newPaymentMethod": "R",
+            "activeSelectPayor": [],
+            "clientSelection": {
+              "customerType": "",
+              "signatureVerification": "",
+              "activeClientId": "",
+              "selectedClientIds": [],
+              "selectedRole": ""
+            },
+            "idCopyOptInOutSection": {
+              "other": {},
+              "main": {},
+              "idValidFlagMap": {},
+              "marketingConsentInd": ""
+            },
+            "cancelAutopayList": [],
+            "paymentModePolicies": [
+              {
+                "companyCode": "2",
+                "policyId": "42035778",
+                "suspenseBalances": {
+                  "miscSuspense": {},
+                  "paymentSuspense": {},
+                  "levySuspense": {},
+                  "premiumSuspense": {}
+                }
+              },
+              {
+                "companyCode": "2",
+                "policyId": "42035779",
+                "suspenseBalances": {
+                  "miscSuspense": {},
+                  "paymentSuspense": {},
+                  "levySuspense": {},
+                  "premiumSuspense": {}
+                }
+              }
+            ],
+            "cancelAutoPay": "N",
+            "creditCardAutopaySection": {
+              "creditCardMandateEffectiveDate": "2026-07-28",
+              "selectPayor": [],
+              "creditCardId": "74ccba07-3ba2-4b95-8f42-c7ad2c94078b",
+              "englishNameOfCreditCardHolder": "",
+              "creditCardExpiryDate": "12/2026"
+            }
+          },
+          "gmtCreate": "2026-12-11T10:48:32.000+0000",
+          "transactionTypeCode": "SRV002",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "policyId": "42035778",
+          "checkList": [
+            {
+              "needHighlighted": "Y",
+              "code": "policyOwnerSignature",
+              "orderNo": 5,
+              "value": "N"
+            },
+            {
+              "code": "incompleteForm",
+              "orderNo": 10,
+              "value": "N"
+            },
+            {
+              "code": "incorrectPolicyNumber",
+              "orderNo": 20,
+              "value": "N"
+            },
+            {
+              "code": "incorrectPolicyholderName",
+              "orderNo": 30,
+              "value": "N"
+            },
+            {
+              "code": "incorrectPolicyInsuredName",
+              "orderNo": 40,
+              "value": "N"
+            },
+            {
+              "code": "missingIdPassportBusinessRegistrationNo",
+              "orderNo": 60,
+              "value": "N"
+            },
+            {
+              "code": "invalidFormSignDate",
+              "orderNo": 80,
+              "value": "N"
+            },
+            {
+              "code": "others",
+              "orderNo": 90,
+              "value": "N"
+            }
+          ],
+          "id": "944c1af8-5b84-4238-8c90-ff34a53d016e",
+          "maturityBooster": {}
+        }
+      ],
+      "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+      "sourceSystem": "LAS",
+      "modifier": "0",
+      "transactionNo": "T202612110140",
+      "remark": "02",
+      "transactionTypeCode": "SRV002",
+      "mainCompanyCode": "2",
+      "inquiryBusinessNo": "S202612110185",
+      "srvNo": "S202612110185",
+      "regionCode": "HK",
+      "concurrentCaseList": [
+        {
+          "systemActivityFlag": "N",
+          "businessNo": "S202612100172",
+          "policyMarkInIdKeyList": ["42035778_2_2232615"],
+          "dataType": "OPUS",
+          "policyIdList": "42035778",
+          "transactionNo": "T202612100141",
+          "transactionTypeCode": "SRV002",
+          "caseNo": "1000788043",
+          "taskId": "1000788067"
+        },
+        {
+          "systemActivityFlag": "N",
+          "businessNo": "S202611250026",
+          "policyMarkInIdKeyList": ["42035778_2_2231889"],
+          "dataType": "OPUS",
+          "policyIdList": "42035778",
+          "transactionNo": "T202611250024",
+          "transactionTypeCode": "SRV002",
+          "caseNo": "1000735607",
+          "taskId": "1000735631"
+        },
+        {
+          "systemActivityFlag": "N",
+          "businessNo": "S202611260044",
+          "policyMarkInIdKeyList": ["42035778_2_2231937"],
+          "dataType": "OPUS",
+          "policyIdList": "42035778",
+          "transactionNo": "T202611260043",
+          "transactionTypeCode": "SRV002",
+          "caseNo": "1000738059",
+          "taskId": "1000738083"
+        },
+        {
+          "systemActivityFlag": "N",
+          "businessNo": "S202611260045",
+          "policyMarkInIdKeyList": ["42035778_2_2231938"],
+          "dataType": "OPUS",
+          "policyIdList": "42035778",
+          "transactionNo": "T202611260044",
+          "transactionTypeCode": "SRV002",
+          "caseNo": "1000738089",
+          "taskId": "1000738113"
+        }
+      ],
+      "registrationPolicyList": "42035778",
+      "id": "a20d9495-10a5-4733-ade9-d49c763e6f7c",
+      "trustParticipantName": "---",
+      "c360ClientPolicyInfoBO": {
+        "policyTransactionHistoryAggregateVO": {
+          "transactionHistoryList": [
+            {
+              "companyCode": "2",
+              "transactionType": "747",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "F",
+              "policyNo": "42035778",
+              "transactionName": "Default Payout Method Registration",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2231935"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "747",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "N",
+              "policyNo": "42035778",
+              "transactionName": "Default Payout Method Registration",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2231937"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "11",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "N",
+              "policyNo": "42035778",
+              "transactionName": "Change of Mode",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2232615"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "747",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "N",
+              "policyNo": "42035778",
+              "transactionName": "Default Payout Method Registration",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2231889"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "747",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "R",
+              "policyNo": "42035778",
+              "transactionName": "Default Payout Method Registration",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2231870"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "11",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "N",
+              "policyNo": "42035778",
+              "transactionName": "Change of Mode",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2232701"
+            },
+            {
+              "companyCode": "2",
+              "transactionType": "747",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "transactionStatus": "N",
+              "policyNo": "42035778",
+              "transactionName": "Default Payout Method Registration",
+              "transactionRecordSource": "LAS",
+              "transactionReferenceId": "2231938"
+            }
+          ]
+        },
+        "policyAggregateVO": {
+          "policyCustomerRoleList": [
+            {
+              "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "customerRole": "CUS002"
+            },
+            {
+              "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "customerRole": "CUS003"
+            },
+            {
+              "clientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "customerRole": "CUS001"
+            },
+            {
+              "clientId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+              "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "customerRole": "CUS005"
+            }
+          ],
+          "policyList": [
+            {
+              "billingFrequency": "M",
+              "companyCode": "2",
+              "basicPlanName": "COC Prime",
+              "riskCommencementDate": "2023-03-30T16:00:00.000+0000",
+              "contractType": "UCY",
+              "externalSystemInfoList": [],
+              "servicingAgentId": "a8990572-74dd-5330-b90c-f281e2770f4f",
+              "coverageList": [
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Life Impact Benefit (200%SI)",
+                  "sumAssured": 75000,
+                  "premium": 0,
+                  "productCode": "UCYL",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "09",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "09"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Critical Medical Care Benefit (20%SI)",
+                  "sumAssured": 7500,
+                  "premium": 0,
+                  "productCode": "UCYM",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "07",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "07"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Add. Designated Cancer (25%SI",
+                  "sumAssured": 9375,
+                  "premium": 0,
+                  "productCode": "UCYD",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "02",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "02"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Benign Tumor Benefit  (30%SI)",
+                  "sumAssured": 11250,
+                  "premium": 0,
+                  "productCode": "UCYT",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "04",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "04"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Multiple Non-cancer Benefit",
+                  "sumAssured": 187500,
+                  "premium": 0,
+                  "productCode": "UCYC",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "10",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "10"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 616.92,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Crisis OneCover Prime - 10 Pay",
+                  "sumAssured": 37500,
+                  "premium": 616.92,
+                  "productCode": "UCY0",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "00",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "00"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Extended Critical Medical Care Benefit (100%SI)",
+                  "sumAssured": 37500,
+                  "premium": 0,
+                  "productCode": "UCYN",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "08",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "08"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Add. Covr. Benefit(90/60%SI)",
+                  "sumAssured": 0,
+                  "premium": 0,
+                  "productCode": "UCYA",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "01",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "01"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Basic Original SI (100%SI)",
+                  "sumAssured": 37500,
+                  "premium": 0,
+                  "productCode": "UCYI",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "03",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "03"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Multiple Cancer Benefit",
+                  "sumAssured": 187500,
+                  "premium": 0,
+                  "productCode": "UCYB",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "05",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "05"
+                },
+                {
+                  "companyCode": "2",
+                  "coverageSeq": "01",
+                  "totalPremium": 0,
+                  "policyNo": "42035778",
+                  "coverageNo": "01",
+                  "productName": "Cancer Booster Benefit (20%SI)",
+                  "sumAssured": 7500,
+                  "premium": 0,
+                  "productCode": "UCYO",
+                  "insuredClientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "policyId": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+                  "riderSeq": "06",
+                  "insuredId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "lifeNumber": "01",
+                  "lifeNo": "01",
+                  "riderNo": "06"
+                }
+              ],
+              "policyNoteList": [],
+              "policyNo": "42035778",
+              "premiumStatus": "PP",
+              "dispatchAddress": [
+                {
+                  "systemAddressId": "11164097",
+                  "policyId": "42035778",
+                  "addressId": "7da193e9-f311-58cd-a005-5ec7341b28fa"
+                }
+              ],
+              "policyStatus": "IF",
+              "extendInfo": {
+                "irrevocableBeneficiaryFlag": "N",
+                "ciesInd": "N",
+                "correspondenceNamePreference": "E",
+                "premiumFinancingFlag": "N",
+                "levyAmount": 0,
+                "yearlyByCreditCard": "N",
+                "trustOwnerInd": "--",
+                "electronicCommunicationInd": "N"
+              },
+              "paymentList": [
+                {
+                  "mandateStatus": "10",
+                  "paymentMethod": "BTR",
+                  "currencyCode": "HKD",
+                  "paymentDirection": "IN"
+                }
+              ],
+              "totalModePremium": 616.92,
+              "nfo": "",
+              "paidToDate": "2026-05-30T16:00:00.000+0000",
+              "id": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+              "policyRisk": [
+                {
+                  "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                  "riskLevel": "M",
+                  "policyId": "42035778",
+                  "riskMessage": "Medium Risk"
+                }
+              ],
+              "vip": "N",
+              "currencyCode": "USD"
+            }
+          ],
+          "customerList": [
+            {
+              "gender": "Company",
+              "customerEnName": "vBdCollins-Swanson",
+              "placeOfIncorporation": "HK",
+              "dateOfIncorporation": "1969-12-31T16:00:00.000+0000",
+              "customerType": "C",
+              "customerEnFirstName": "",
+              "systemIdList": [
+                {
+                  "companyCode": "2",
+                  "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                  "systemSource": "LA",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 0,
+                  "systemClientId": "11164097"
+                },
+                {
+                  "companyCode": "2",
+                  "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                  "systemSource": "LAS",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 1,
+                  "systemClientId": "35746810"
+                }
+              ],
+              "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+              "surname": "台北登來喜大飯店有限公司",
+              "addressList": [
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164097",
+                  "provinceCode": "",
+                  "address5": "",
+                  "badAddressInd": "N"
+                },
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164098",
+                  "provinceCode": "",
+                  "address5": "FWD5",
+                  "badAddressInd": "N"
+                }
+              ],
+              "bankList": [],
+              "fatcaInfo": {
+                "fatcaStatus": "",
+                "paperSearchInd": "N"
+              },
+              "id": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+              "strIndHitClient": 1,
+              "customerRisk": [
+                {
+                  "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                  "riskLevelCode": "M",
+                  "riskLevelDescription": "Medium Risk"
+                }
+              ],
+              "companyRegistrationNumber": "N5575934",
+              "customerEnMiddleName": "",
+              "extendInfo": {
+                "registerCity": "",
+                "customerAge": "126",
+                "printedCopy": "Y",
+                "filedPersonalTaxOtherJurisdictions": "",
+                "pepInd": "Non-PEP",
+                "obtainedCbiRbiResidenceRight": "",
+                "language": "",
+                "annualIncomeText": "None/Not Applicable",
+                "cbiRbiInd": "N",
+                "title": "",
+                "holdsCbiRbiResidenceRight": "",
+                "marketingConsentInd": "Y",
+                "registerCountry": "HK",
+                "registerPlace": "HK",
+                "spentOver90DaysOtherJurisdictions": "",
+                "trustOwnerInd": " ",
+                "lastPepUpdateTime": "20230414",
+                "strInd": "N",
+                "fatcaPaperSearchInd": "N",
+                "vip": "N",
+                "visitCsInd": "U",
+                "fatca": "",
+                "maritalStatus": "U"
+              },
+              "cardList": [],
+              "firstName": "",
+              "customerEnSurname": "vBdCollins-Swanson",
+              "contactList": [],
+              "nationality": "",
+              "name": "台北登來喜大飯店有限公司",
+              "occupationList": [{}],
+              "strInd": "N",
+              "crsInfo": {
+                "filedPersonalTaxOtherJurisdictions": "",
+                "obtainedCbiRbiResidenceRight": "",
+                "spentOver90DaysOtherJurisdictions": "",
+                "cbiRbiInd": "N",
+                "holdsCbiRbiResidenceRight": ""
+              },
+              "crtList": [
+                {
+                  "noExpiryDateInd": "N",
+                  "number": "N5575934",
+                  "certificateValidate": "Blank",
+                  "certificateInd": "N",
+                  "issueDateExemptionInd": "N"
+                }
+              ]
+            },
+            {
+              "gender": "F",
+              "customerEnName": "MS WATSONOHL TYLERLJW",
+              "identityNo": "U216377A",
+              "customerType": "P",
+              "customerEnFirstName": "TYLERLJW",
+              "systemIdList": [
+                {
+                  "companyCode": "2",
+                  "clientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "systemSource": "LA",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 0,
+                  "systemClientId": "11164095"
+                },
+                {
+                  "companyCode": "2",
+                  "clientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "systemSource": "LAS",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 1,
+                  "systemClientId": "35746809"
+                }
+              ],
+              "identityType": "HKID",
+              "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+              "surname": "馬",
+              "addressList": [
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164095",
+                  "provinceCode": "",
+                  "address5": "",
+                  "badAddressInd": "N"
+                },
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164096",
+                  "provinceCode": "",
+                  "address5": "FWD5",
+                  "badAddressInd": "N"
+                }
+              ],
+              "bankList": [],
+              "fatcaInfo": {
+                "fatcaStatus": "",
+                "paperSearchInd": "N"
+              },
+              "id": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+              "customerRisk": [
+                {
+                  "clientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                  "riskLevelCode": "M",
+                  "riskLevelDescription": "Medium Risk"
+                }
+              ],
+              "dateOfBirth": "1953-11-29T16:00:00.000+0000",
+              "customerEnMiddleName": "",
+              "extendInfo": {
+                "registerCity": "",
+                "customerAge": "73",
+                "printedCopy": "Y",
+                "filedPersonalTaxOtherJurisdictions": "",
+                "customerAgeALB": "73",
+                "pepInd": "Non-PEP",
+                "obtainedCbiRbiResidenceRight": "",
+                "customerAgeANB": "74",
+                "language": "",
+                "annualIncomeText": "55,000 or above",
+                "cbiRbiInd": "N",
+                "title": "MS",
+                "holdsCbiRbiResidenceRight": "",
+                "marketingConsentInd": "Y",
+                "registerPlace": "HK",
+                "spentOver90DaysOtherJurisdictions": "",
+                "trustOwnerInd": " ",
+                "lastPepUpdateTime": "20230414",
+                "fatcaPaperSearchInd": "N",
+                "vip": "N",
+                "fatca": "",
+                "maritalStatus": "S"
+              },
+              "cardList": [],
+              "firstName": "宜庭",
+              "customerEnSurname": "WATSONOHL",
+              "contactList": [
+                {
+                  "number": "11111111",
+                  "countryCode": "",
+                  "notificationPreference": "sms",
+                  "contactSeq": 1,
+                  "contactType": "MB",
+                  "addressId": "85d457dc-6835-57f4-ba08-30a40ccd1d73"
+                }
+              ],
+              "nationality": "HK",
+              "name": "MS 馬 宜庭",
+              "occupationList": [{}],
+              "crsInfo": {
+                "filedPersonalTaxOtherJurisdictions": "",
+                "obtainedCbiRbiResidenceRight": "",
+                "spentOver90DaysOtherJurisdictions": "",
+                "cbiRbiInd": "N",
+                "holdsCbiRbiResidenceRight": ""
+              },
+              "crtList": [
+                {
+                  "noExpiryDateInd": "N",
+                  "number": "U216377A",
+                  "certificateValidate": "Exempted",
+                  "certificateInd": "Y",
+                  "type": "HKID",
+                  "issueDateExemptionInd": "Y"
+                },
+                {
+                  "noExpiryDateInd": "N",
+                  "number": "",
+                  "certificateInd": "N",
+                  "issueDateExemptionInd": "N"
+                }
+              ]
+            },
+            {
+              "gender": "F",
+              "customerEnName": "MS GUERREROQPB SEANRWC",
+              "identityNo": "U3111420",
+              "customerType": "P",
+              "customerEnFirstName": "SEANRWC",
+              "systemIdList": [
+                {
+                  "companyCode": "2",
+                  "clientId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+                  "systemSource": "LA",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 0,
+                  "systemClientId": "11164099"
+                },
+                {
+                  "companyCode": "2",
+                  "clientId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+                  "systemSource": "LAS",
+                  "isTemp": 0,
+                  "companyGroup": "Bermuda",
+                  "isNewest": 1,
+                  "isMiddleTier": 1,
+                  "systemClientId": "35746825"
+                }
+              ],
+              "identityType": "HKID",
+              "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+              "surname": "何",
+              "addressList": [
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164099",
+                  "provinceCode": "",
+                  "address5": "",
+                  "badAddressInd": "N"
+                },
+                {
+                  "zipCode": "",
+                  "systemAddressId": "11164100",
+                  "provinceCode": "",
+                  "address5": "FWD5",
+                  "badAddressInd": "N"
+                }
+              ],
+              "bankList": [
+                {
+                  "accountBankProofVerification": "Y",
+                  "bankCode": "VISAMASTER",
+                  "directDebitInd": "N",
+                  "bankAccName": "GUERREROQPB SEANRWC",
+                  "bankAccType": "GPCD",
+                  "id": "3ba3c566-261a-5e94-8036-dfb0a421e67a",
+                  "jointAccountInd": "N",
+                  "currencyCode": "HKD"
+                }
+              ],
+              "fatcaInfo": {
+                "fatcaStatus": "",
+                "paperSearchInd": "N"
+              },
+              "id": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+              "customerRisk": [
+                {
+                  "clientId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+                  "riskLevelCode": "M",
+                  "riskLevelDescription": "Medium Risk"
+                }
+              ],
+              "dateOfBirth": "1953-11-29T16:00:00.000+0000",
+              "customerEnMiddleName": "",
+              "extendInfo": {
+                "registerCity": "",
+                "customerAge": "73",
+                "printedCopy": "Y",
+                "filedPersonalTaxOtherJurisdictions": "",
+                "customerAgeALB": "73",
+                "pepInd": "Non-PEP",
+                "obtainedCbiRbiResidenceRight": "",
+                "customerAgeANB": "74",
+                "language": "",
+                "annualIncomeText": "40,001 - 55,000",
+                "cbiRbiInd": "N",
+                "title": "MS",
+                "holdsCbiRbiResidenceRight": "",
+                "marketingConsentInd": "Y",
+                "registerPlace": "HK",
+                "spentOver90DaysOtherJurisdictions": "",
+                "trustOwnerInd": " ",
+                "lastPepUpdateTime": "20230414",
+                "fatcaPaperSearchInd": "N",
+                "vip": "N",
+                "fatca": "",
+                "maritalStatus": "S"
+              },
+              "cardList": [],
+              "firstName": "怡君",
+              "customerEnSurname": "GUERREROQPB",
+              "contactList": [
+                {
+                  "number": "11111111",
+                  "countryCode": "",
+                  "notificationPreference": "sms",
+                  "contactSeq": 1,
+                  "contactType": "MB",
+                  "addressId": "883bc0db-722c-55f1-818c-28b9dcf2e5af"
+                }
+              ],
+              "nationality": "HK",
+              "name": "MS 何 怡君",
+              "occupationList": [{}],
+              "crsInfo": {
+                "filedPersonalTaxOtherJurisdictions": "",
+                "obtainedCbiRbiResidenceRight": "",
+                "spentOver90DaysOtherJurisdictions": "",
+                "cbiRbiInd": "N",
+                "holdsCbiRbiResidenceRight": ""
+              },
+              "crtList": [
+                {
+                  "noExpiryDateInd": "N",
+                  "number": "U3111420",
+                  "certificateValidate": "Exempted",
+                  "certificateInd": "Y",
+                  "type": "HKID",
+                  "issueDateExemptionInd": "Y"
+                },
+                {
+                  "noExpiryDateInd": "N",
+                  "number": "",
+                  "certificateInd": "N",
+                  "issueDateExemptionInd": "N"
+                }
+              ]
+            }
+          ],
+          "agentList": [
+            {
+              "customerEnFirstName": "DCM HEAD",
+              "customerEnSurname": "FWD DCM HEAD",
+              "contactList": [
+                {
+                  "number": "50045@FWD.TEST.COM",
+                  "contactType": "EM"
+                }
+              ],
+              "agentInfo": {
+                "code": "50045",
+                "agentSalesChannel": "TA",
+                "channelCode": "TA"
+              },
+              "id": "a8990572-74dd-5330-b90c-f281e2770f4f"
+            }
+          ]
+        }
+      },
+      "masterTrustPolicyFlag": "N",
+      "taskStatus": "todo",
+      "transactionTypeCategory": "Minor",
+      "processInstanceId": "1000796331",
+      "creator": "HKPOS01",
+      "taskNotEditable": false,
+      "inquirySrvNo": "S202612110185",
+      "submissionChannel": "Paper",
+      "submissionDate": "2026-12-11T10:48:14.000+0000",
+      "integrationLogList": [
+        {
+          "creator": "HKPOS01",
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "gmtCreate": "2026-12-11T10:48:32.000+0000",
+          "requestTime": "2026-12-11T10:48:32.000+0000",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "integrationCode": "INT_O_IL_POS_CreateMarkinItem",
+          "integrationSessionId": "ITG202612119819",
+          "id": "49d246d1-a932-4d8c-9340-801c21f1795d",
+          "taskId": "1000796355",
+          "status": "S"
+        }
+      ],
+      "gmtCreate": "2026-12-11T10:48:32.000+0000",
+      "caseNo": "1000796331",
+      "caseCreationTime": "2026-12-11T10:48:06.000+0000",
+      "taskDetailSubmissionChannel": "Paper",
+      "cft": 1,
+      "deleted": 0,
+      "mainInsuredClientId": "35746809",
+      "srvCaseIndicatorList": [
+        {
+          "creator": "HKPOS01",
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "indicatorCode": "calConcurrentCaseIndicator",
+          "operationType": "confirm.decision.manual.assessment",
+          "id": "7c375310-2c5b-4f34-9478-38e0305a461b",
+          "indicatorValue": "S",
+          "gmtCreate": "2026-12-11T10:48:32.000+0000"
+        },
+        {
+          "creator": "HKPOS01",
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "indicatorCode": "requestPolicyIndicator",
+          "operationType": "confirm.decision.manual.assessment",
+          "id": "7da014d8-a9bd-4bd7-8fd1-fa7688aba57b",
+          "indicatorValue": "S",
+          "gmtCreate": "2026-12-11T10:48:32.000+0000"
+        },
+        {
+          "creator": "HKPOS01",
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "indicatorCode": "markInItemCreateIndicator",
+          "operationType": "confirm.decision.manual.assessment",
+          "id": "ad739883-49ca-43a5-b11e-cfc68167a568",
+          "indicatorValue": "S",
+          "gmtCreate": "2026-12-11T10:48:32.000+0000"
+        },
+        {
+          "creator": "HKPOS01",
+          "gmtModified": "2026-12-11T10:48:32.000+0000",
+          "srvNo": "S202612110185",
+          "deleted": 0,
+          "transId": "6b3ddd49-66e5-4522-b434-41f0df0b0210",
+          "modifier": "0",
+          "indicatorCode": "saveEWorkSheetIndicator",
+          "operationType": "confirm.decision.manual.assessment",
+          "id": "ea4519be-c38b-45eb-a5d1-990d198e8bd7",
+          "indicatorValue": "S",
+          "gmtCreate": "2026-12-11T10:48:32.000+0000"
+        }
+      ],
+      "registrationCompanyList": "2",
+      "policyInfo": {
+        "policyClientRoleList": [
+          {
+            "companyCode": "2",
+            "clientId": "35746810",
+            "policyId": "42035778",
+            "sourceSystem": "LAS",
+            "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+            "companyGroup": "Bermuda",
+            "customerRole": "CUS002"
+          },
+          {
+            "companyCode": "2",
+            "clientId": "35746810",
+            "policyId": "42035778",
+            "sourceSystem": "LAS",
+            "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+            "companyGroup": "Bermuda",
+            "customerRole": "CUS003"
+          },
+          {
+            "companyCode": "2",
+            "clientId": "35746809",
+            "policyId": "42035778",
+            "sourceSystem": "LAS",
+            "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+            "companyGroup": "Bermuda",
+            "customerRole": "CUS001"
+          },
+          {
+            "companyCode": "2",
+            "clientId": "35746825",
+            "policyId": "42035778",
+            "sourceSystem": "LAS",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "companyGroup": "Bermuda",
+            "customerRole": "CUS005"
+          }
+        ],
+        "policyAddrList": [],
+        "policyFundDOList": [],
+        "mainPolicyId": "42035778",
+        "policyContractList": [],
+        "sourceSystem": "LAS",
+        "policyCoverageList": [
+          {
+            "sumAssured": 75000,
+            "companyCode": "2",
+            "productCode": "UCYL",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "09",
+            "lifeNumber": "01",
+            "productName": "Life Impact Benefit (200%SI)"
+          },
+          {
+            "sumAssured": 7500,
+            "companyCode": "2",
+            "productCode": "UCYM",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "07",
+            "lifeNumber": "01",
+            "productName": "Critical Medical Care Benefit (20%SI)"
+          },
+          {
+            "sumAssured": 9375,
+            "companyCode": "2",
+            "productCode": "UCYD",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "02",
+            "lifeNumber": "01",
+            "productName": "Add. Designated Cancer (25%SI"
+          },
+          {
+            "sumAssured": 11250,
+            "companyCode": "2",
+            "productCode": "UCYT",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "04",
+            "lifeNumber": "01",
+            "productName": "Benign Tumor Benefit  (30%SI)"
+          },
+          {
+            "sumAssured": 187500,
+            "companyCode": "2",
+            "productCode": "UCYC",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "10",
+            "lifeNumber": "01",
+            "productName": "Multiple Non-cancer Benefit"
+          },
+          {
+            "sumAssured": 37500,
+            "companyCode": "2",
+            "productCode": "UCY0",
+            "modePremium": 616.92,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "00",
+            "lifeNumber": "01",
+            "productName": "Crisis OneCover Prime - 10 Pay"
+          },
+          {
+            "sumAssured": 37500,
+            "companyCode": "2",
+            "productCode": "UCYN",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "08",
+            "lifeNumber": "01",
+            "productName": "Extended Critical Medical Care Benefit (100%SI)"
+          },
+          {
+            "sumAssured": 0,
+            "companyCode": "2",
+            "productCode": "UCYA",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "01",
+            "lifeNumber": "01",
+            "productName": "Add. Covr. Benefit(90/60%SI)"
+          },
+          {
+            "sumAssured": 37500,
+            "companyCode": "2",
+            "productCode": "UCYI",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "03",
+            "lifeNumber": "01",
+            "productName": "Basic Original SI (100%SI)"
+          },
+          {
+            "sumAssured": 187500,
+            "companyCode": "2",
+            "productCode": "UCYB",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "05",
+            "lifeNumber": "01",
+            "productName": "Multiple Cancer Benefit"
+          },
+          {
+            "sumAssured": 7500,
+            "companyCode": "2",
+            "productCode": "UCYO",
+            "modePremium": 0,
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "coverageSeq": "01",
+            "riderSeq": "06",
+            "lifeNumber": "01",
+            "productName": "Cancer Booster Benefit (20%SI)"
+          }
+        ],
+        "clientContactList": [
+          {
+            "countryCodeOfPhoneNo": "",
+            "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+            "notificationPreference": "sms",
+            "contactSeq": 1,
+            "id": "ab1ee11f-f902-4827-9572-b89585556507",
+            "phoneNo": "11111111",
+            "addressId": "85d457dc-6835-57f4-ba08-30a40ccd1d73"
+          },
+          {
+            "countryCodeOfPhoneNo": "",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "notificationPreference": "sms",
+            "contactSeq": 1,
+            "id": "d686b9f6-8714-4b37-a9f9-3683cbc9bc1b",
+            "phoneNo": "11111111",
+            "addressId": "883bc0db-722c-55f1-818c-28b9dcf2e5af"
+          }
+        ],
+        "policySubAccountList": [],
+        "srvAmlNameScreeningList": [],
+        "policyLoanQuotationList": [],
+        "mainCompanyCode": "2",
+        "policyAgentList": [
+          {
+            "companyCode": "2",
+            "firstName": "DCM HEAD",
+            "policyId": "42035778",
+            "surname": "FWD DCM HEAD",
+            "agentNumber": "50045",
+            "email": "50045@FWD.TEST.COM",
+            "agencyName": "DCM HEAD FWD DCM HEAD",
+            "channelCode": "TA"
+          }
+        ],
+        "srvPolicyDefaultPaymentList": [
+          {
+            "companyCode": "2",
+            "policyId": "42035778",
+            "paymentMethod": "BTR",
+            "paymentDirection": "IN"
+          }
+        ],
+        "srvClientPolicyRemarkList": [],
+        "policySurrenderChargeRateList": [],
+        "clientSuitabilityProfileList": [],
+        "clientExtraList": [],
+        "clientBankAccountList": [
+          {
+            "accountBankProofVerification": "Y",
+            "bankAccountName": "GUERREROQPB SEANRWC",
+            "bankCode": "VISAMASTER",
+            "directDebitInd": "N",
+            "bankId": "3ba3c566-261a-5e94-8036-dfb0a421e67a",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "bankType": "GPCD",
+            "id": "9b47056b-b2da-49a5-a579-3eeece23348d",
+            "jointAccountInd": "N",
+            "currencyCode": "HKD"
+          }
+        ],
+        "policyOwnerList": [],
+        "clientInfoList": [
+          {
+            "annualIncome": "None/Not Applicable",
+            "gender": "Company",
+            "sourceSystem": "LAS",
+            "obtainedCbiRbiResidenceRight": "",
+            "companyName": "vBdCollins-Swanson",
+            "localLastName": "台北登來喜大飯店有限公司",
+            "lasClientId": "35746810",
+            "language": "",
+            "trustOwnerIndicator": " ",
+            "title": "",
+            "corporateFlag": "C",
+            "placeOfIncorporation": "HK",
+            "holdsCbiRbiResidenceRight": "",
+            "ageAdmitIndicator": "Y",
+            "dateOfIncorporation": "1969-12-31T16:00:00.000+0000",
+            "cityOfBirth": "",
+            "surname": "vBdCollins-Swanson",
+            "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+            "id": "354f017d-5c0a-4cb6-9a08-d2be2e3450f0",
+            "vip": "0",
+            "localCompanyName": "台北登來喜大飯店有限公司",
+            "attainedAge": 126,
+            "placeOfBirth": "HK",
+            "clientId": "35746810",
+            "filedPersonalTaxOtherJurisdictions": "",
+            "localFirstName": "",
+            "companyRegistrationNumber": "N5575934",
+            "pepInd": "Non-PEP",
+            "companyGroup": "Bermuda",
+            "problemPolicyFlag": "N",
+            "ekycCallSuccess": 0,
+            "cbiRbiInd": "N",
+            "marketingConsentInd": "Y",
+            "firstName": "",
+            "laClientId": "11164097",
+            "nationality": "",
+            "riskList": [
+              {
+                "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                "riskLevelCode": "M",
+                "riskLevelDescription": "Medium Risk"
+              }
+            ],
+            "spentOver90DaysOtherJurisdictions": "",
+            "name": "台北登來喜大飯店有限公司",
+            "lastPepUpdateTime": "20230414",
+            "occupationList": [{}],
+            "middleName": "",
+            "crtList": [
+              {
+                "noExpiryDateInd": "N",
+                "number": "N5575934",
+                "certificateValidate": "Blank",
+                "certificateInd": "N",
+                "issueDateExemptionInd": "N"
+              }
+            ],
+            "fatcaPaperSearchInd": "N",
+            "fatca": "",
+            "maritalStatus": "U",
+            "wholeName": "vBdCollins-Swanson"
+          },
+          {
+            "companyName": "WATSONOHL",
+            "localLastName": "馬",
+            "lasClientId": "35746809",
+            "language": "",
+            "corporateFlag": "P",
+            "holdsCbiRbiResidenceRight": "",
+            "idValidFlag": "Exempted",
+            "identityNo": "U216377A",
+            "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+            "id": "83140431-1250-4b9d-b2e2-f83510f547ce",
+            "vip": "0",
+            "localCompanyName": "馬",
+            "localFirstName": "宜庭",
+            "pepInd": "Non-PEP",
+            "ekycCallSuccess": 0,
+            "firstName": "TYLERLJW",
+            "laClientId": "11164095",
+            "nationality": "HK",
+            "dob": "1953-11-29T16:00:00.000+0000",
+            "spentOver90DaysOtherJurisdictions": "",
+            "name": "MS 馬 宜庭",
+            "occupationList": [{}],
+            "crtList": [
+              {
+                "noExpiryDateInd": "N",
+                "number": "U216377A",
+                "certificateValidate": "Exempted",
+                "certificateInd": "Y",
+                "type": "HKID",
+                "issueDateExemptionInd": "Y"
+              },
+              {
+                "noExpiryDateInd": "N",
+                "number": "",
+                "certificateInd": "N",
+                "issueDateExemptionInd": "N"
+              }
+            ],
+            "fatcaPaperSearchInd": "N",
+            "maritalStatus": "S",
+            "annualIncome": "55,000 or above",
+            "gender": "F",
+            "sourceSystem": "LAS",
+            "obtainedCbiRbiResidenceRight": "",
+            "trustOwnerIndicator": " ",
+            "title": "MS",
+            "ageAdmitIndicator": "Y",
+            "cityOfBirth": "",
+            "identityType": "HKID",
+            "surname": "WATSONOHL",
+            "ageNextBirthday": 74,
+            "attainedAge": 73,
+            "ageLastBirthday": 73,
+            "placeOfBirth": "HK",
+            "clientId": "35746809",
+            "filedPersonalTaxOtherJurisdictions": "",
+            "companyGroup": "Bermuda",
+            "problemPolicyFlag": "N",
+            "dateOfBirth": "1953-11-29T16:00:00.000+0000",
+            "cbiRbiInd": "N",
+            "marketingConsentInd": "Y",
+            "riskList": [
+              {
+                "clientId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+                "riskLevelCode": "M",
+                "riskLevelDescription": "Medium Risk"
+              }
+            ],
+            "lastPepUpdateTime": "20230414",
+            "middleName": "",
+            "fatca": "",
+            "age": 73,
+            "wholeName": "TYLERLJW WATSONOHL"
+          },
+          {
+            "companyName": "GUERREROQPB",
+            "localLastName": "何",
+            "lasClientId": "35746825",
+            "language": "",
+            "corporateFlag": "P",
+            "holdsCbiRbiResidenceRight": "",
+            "idValidFlag": "Exempted",
+            "identityNo": "U3111420",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "id": "6bef8dda-3b82-4dea-931e-05867f7f8ef7",
+            "vip": "0",
+            "localCompanyName": "何",
+            "localFirstName": "怡君",
+            "pepInd": "Non-PEP",
+            "ekycCallSuccess": 0,
+            "firstName": "SEANRWC",
+            "laClientId": "11164099",
+            "nationality": "HK",
+            "dob": "1953-11-29T16:00:00.000+0000",
+            "spentOver90DaysOtherJurisdictions": "",
+            "name": "MS 何 怡君",
+            "occupationList": [{}],
+            "crtList": [
+              {
+                "noExpiryDateInd": "N",
+                "number": "U3111420",
+                "certificateValidate": "Exempted",
+                "certificateInd": "Y",
+                "type": "HKID",
+                "issueDateExemptionInd": "Y"
+              },
+              {
+                "noExpiryDateInd": "N",
+                "number": "",
+                "certificateInd": "N",
+                "issueDateExemptionInd": "N"
+              }
+            ],
+            "fatcaPaperSearchInd": "N",
+            "maritalStatus": "S",
+            "annualIncome": "40,001 - 55,000",
+            "gender": "F",
+            "sourceSystem": "LAS",
+            "obtainedCbiRbiResidenceRight": "",
+            "trustOwnerIndicator": " ",
+            "title": "MS",
+            "ageAdmitIndicator": "Y",
+            "cityOfBirth": "",
+            "identityType": "HKID",
+            "surname": "GUERREROQPB",
+            "ageNextBirthday": 74,
+            "attainedAge": 73,
+            "ageLastBirthday": 73,
+            "placeOfBirth": "HK",
+            "clientId": "35746825",
+            "filedPersonalTaxOtherJurisdictions": "",
+            "companyGroup": "Bermuda",
+            "problemPolicyFlag": "N",
+            "dateOfBirth": "1953-11-29T16:00:00.000+0000",
+            "cbiRbiInd": "N",
+            "marketingConsentInd": "Y",
+            "riskList": [
+              {
+                "clientId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+                "riskLevelCode": "M",
+                "riskLevelDescription": "Medium Risk"
+              }
+            ],
+            "lastPepUpdateTime": "20230414",
+            "middleName": "",
+            "fatca": "",
+            "age": 73,
+            "wholeName": "SEANRWC GUERREROQPB"
+          }
+        ],
+        "clientAddressList": [
+          {
+            "systemAddressId": "11164097",
+            "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+            "address5": "",
+            "badAddressInd": "N"
+          },
+          {
+            "systemAddressId": "11164098",
+            "svCustomerId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+            "address5": "FWD5",
+            "badAddressInd": "N"
+          },
+          {
+            "systemAddressId": "11164095",
+            "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+            "address5": "",
+            "badAddressInd": "N"
+          },
+          {
+            "systemAddressId": "11164096",
+            "svCustomerId": "85d457dc-6835-57f4-ba08-30a40ccd1d73",
+            "address5": "FWD5",
+            "badAddressInd": "N"
+          },
+          {
+            "systemAddressId": "11164099",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "address5": "",
+            "badAddressInd": "N"
+          },
+          {
+            "systemAddressId": "11164100",
+            "svCustomerId": "883bc0db-722c-55f1-818c-28b9dcf2e5af",
+            "address5": "FWD5",
+            "badAddressInd": "N"
+          }
+        ],
+        "mainInsuredClientId": "35746809",
+        "policyInfoList": [
+          {
+            "billingFrequency": "M",
+            "issueEffectiveDate": "2023-03-30T16:00:00.000+0000",
+            "correspondenceNamePreference": "E",
+            "riskCommencementDate": "2023-03-30T16:00:00.000+0000",
+            "ownerClientId": "35746810",
+            "premiumFinancingFlag": "N",
+            "levyAmount": 0,
+            "ownerFullName": "vBdCollins-Swanson",
+            "contractType": "UCY",
+            "premiumStatus": "PP",
+            "salesChannel": "TA",
+            "trusteeIndicator": "--",
+            "ownerPEPInd": "Non-PEP",
+            "totalModePremium": 616.92,
+            "insuredFullName": "TYLERLJW WATSONOHL",
+            "combinedPolicyNo": "42035778",
+            "agentFirstName": "DCM HEAD",
+            "commPrefInd": "N",
+            "paidToDate": "2026-05-30T16:00:00.000+0000",
+            "ciesIndicator": "N",
+            "id": "71830d76-8139-5abc-a0a0-2e90d25733a7",
+            "policyRisk": [
+              {
+                "clientId": "7da193e9-f311-58cd-a005-5ec7341b28fa",
+                "riskLevel": "M",
+                "policyId": "42035778",
+                "riskMessage": "Medium Risk"
+              }
+            ],
+            "vip": "N",
+            "policyCurrency": "USD",
+            "companyCode": "2",
+            "basicPlanName": "COC Prime",
+            "irrevocableBeneficiaryFlag": "N",
+            "policyName": "UCY0",
+            "payInMethod": "BTR",
+            "dispatchAddress": [
+              {
+                "systemAddressId": "11164097",
+                "policyId": "42035778",
+                "addressId": "7da193e9-f311-58cd-a005-5ec7341b28fa"
+              }
+            ],
+            "nfoOption": "",
+            "insuredClientId": "35746809",
+            "policyId": "42035778",
+            "yearlyByCreditCard": "N",
+            "riskStatus": "IF",
+            "payorClientId": "35746825"
+          }
+        ],
+        "mainPayorClientId": "35746825",
+        "policyInsuredList": [],
+        "mainOwnerClientId": "35746810"
+      },
+      "mainPayorClientId": "35746825",
+      "registerStatus": "registered",
+      "operationType": "",
+      "caseCategory": "HK_POS_CTG001",
+      "platformCode": "opus",
+      "mainOwnerClientId": "35746810",
+      "taskId": "1000796355"
+    },
+    "operationType": null,
+    "snapshotData": true
+  },
+  "promptMessages": [null]
+}

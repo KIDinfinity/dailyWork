@@ -1,0 +1,28 @@
+{
+  "id": "story-design",
+  "type": "workflow",
+  "name": "Story Design",
+  "description": "End-to-end story design workflow: (1) Fetch Jira ticket with all comments and linked tickets for full context, (2) Analyze requirements — extract business goals, AC, constraints, dependencies, (3) Design the implementation approach by referencing the selected codebases, producing a modification plan with affected modules, data flow, and risk assessment, (4) Write the design output as a Markdown file to copilot-output/{jiraNo}/design.md.",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "jira-intake",
+      "description": "Fetch the Jira ticket (jiraNo) with all comments, attachments, and follow linked Jira tickets to gather full context."
+    },
+    {
+      "id": "step2",
+      "skillId": "requirement-analysis",
+      "description": "Analyze the ticket: extract business context, acceptance criteria (AC), technical constraints, dependencies, and linked ticket impacts."
+    },
+    {
+      "id": "step3",
+      "skillId": "codebase-design",
+      "description": "Design the implementation: identify affected modules/files in the selected repos, produce a modification plan with specific changes, data flow, API changes, and risk assessment."
+    },
+    {
+      "id": "step4",
+      "skillId": "output-writer",
+      "description": "Write the complete design output as a Markdown file to /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/design.md. The file should include: (1) Requirement Analysis section with business context, AC, constraints, dependencies, (2) Modification Plan section with affected modules, specific changes, data flow, API changes, (3) Risk Assessment section."
+    }
+  ]
+}

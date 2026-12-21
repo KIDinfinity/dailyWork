@@ -1,0 +1,168 @@
+{
+  "_comment": "数据库环境配置表。按环境名（如 th-presit）查询各数据源的连接信息。",
+  "environments": {
+    "poc-presit": {
+      "venusMisc": {
+        "host": "10.22.170.69",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "my-presit": {
+      "venusMisc": {
+        "host": "10.22.170.8",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "kh-presit": {
+      "venusMisc": {
+        "host": "10.22.170.7",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "id-presit": {
+      "venusMisc": {
+        "host": "10.22.170.6",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      },
+      "venusIntegration": {
+        "host": "10.22.170.7",
+        "port": 3306,
+        "database": "venus_integration",
+        "username": "venus_th",
+        "password": "${DB_PASSWORD_VENUS_TH}"
+      }
+    },
+    "id-buuat": {
+      "venusMisc": {
+        "host": "rds-idn-smart2-apse3-uat-mysql8-owb-01.coxvusst1zfk.ap-southeast-3.rds.amazonaws.com",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "kh-buuat": {
+      "venusMisc": {
+        "host": "fwdkhowbccrmysqluat01-mysql-rds.ccb16gigrl9t.ap-southeast-1.rds.amazonaws.com",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "kh-localuat": {
+      "venusMisc": {
+        "host": "10.22.170.26",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "vn-presit": {
+      "venusMisc": {
+        "host": "10.22.170.11",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "th": {
+      "venusMisc": {
+        "host": "operations-workbench.ppd.my.intranet",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "ph-presit": {
+      "venusMisc": {
+        "host": "10.22.170.9",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "th-presit": {
+      "venusMisc": {
+        "host": "10.22.170.10",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      },
+      "workflows": {
+        "host": "10.22.170.10",
+        "port": 3306,
+        "database": "workflows",
+        "username": "workflows",
+        "password": "${DB_PASSWORD_WORKFLOWS}"
+      }
+    },
+    "jp-presit": {
+      "venusMisc": {
+        "host": "10.22.170.84",
+        "port": 3306,
+        "database": "venus_misc",
+        "username": "venus_misc",
+        "password": "${DB_PASSWORD_VENUS_MISC}"
+      }
+    },
+    "hk-presit": {
+      "venusPc": {
+        "host": "10.22.170.82",
+        "port": 3306,
+        "database": "venus_pc",
+        "username": "venus_th",
+        "password": "${DB_PASSWORD_VENUS_TH}"
+      }
+    },
+    "hk-sit": {
+      "venusPc": {
+        "host": "10.22.170.12",
+        "port": 3306,
+        "database": "venus_pc",
+        "username": "venus_th",
+        "password": "${DB_PASSWORD_VENUS_TH}"
+      }
+    }
+  },
+  "shared": {
+    "_comment": "以下数据源未明确绑定某个环境，当前活跃配置如下",
+    "venusMc": {
+      "host": "10.22.170.16",
+      "port": 3306,
+      "database": "venus_mc",
+      "username": "venus_dev",
+      "password": "${DB_PASSWORD_VENUS_DEV}"
+    },
+    "flowable": {
+      "host": "10.22.170.29",
+      "port": 3306,
+      "database": "flowable_6_5",
+      "username": "venus_dev",
+      "password": "${DB_PASSWORD_VENUS_DEV}",
+      "_note": "已注释，暂未启用"
+    },
+    "mysql": {
+      "host": "10.22.170.15",
+      "port": 3306,
+      "_note": "通用 MySQL，由 getDBConnectConfig 管理"
+    }
+  }
+}

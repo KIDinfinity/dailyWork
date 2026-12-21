@@ -1,0 +1,15 @@
+{
+  "id": "path-resolver",
+  "type": "tool",
+  "name": "Path Resolver",
+  "description": "Resolve one of the configured email_agent path templates (emailRootPath/attachmentRootPath/templateBasePath/templateRenderPath) to an absolute path under emailTemplatePath, substituting {REGION} and {templateCode}.",
+  "inputSchema": {
+    "region": "string (optional) — one of GALAXY/ID/KH/MY/PH/TH/VN/SMART, required when pathKey needs {REGION}",
+    "templateCode": "string (optional) — required when pathKey needs {templateCode}",
+    "pathKey": "string (required) — one of emailRootPath, attachmentRootPath, templateBasePath, templateRenderPath"
+  },
+  "outputSchema": {
+    "resolvedPath": "string — absolute path",
+    "relative": "string — path relative to emailTemplatePath"
+  }
+}

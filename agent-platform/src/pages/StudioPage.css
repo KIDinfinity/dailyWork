@@ -1,0 +1,22 @@
+.studio-layout {
+  height: 100vh;
+  background: var(--color-bg-white);
+}
+
+.studio-sider {
+  border-right: 1px solid var(--color-border);
+}
+
+.studio-sider-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.studio-menu {
+  border-inline-end: none !important;
+}
+
+.studio-content {
+  overflow-y: auto;
+  padding: 24px 0;
+}

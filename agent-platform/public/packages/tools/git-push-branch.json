@@ -1,0 +1,15 @@
+{
+  "id": "git-push-branch",
+  "type": "tool",
+  "name": "Git Push Branch",
+  "description": "Push the current branch of the email-template repo to origin. Defaults to a dry run (push:false) so nothing reaches the remote unless explicitly requested with push:true. Always refuses to operate on the configured base branch (master).",
+  "inputSchema": {
+    "branch": "string (optional) — must match the currently checked-out branch if provided",
+    "push": "boolean (optional, default false) — set true to actually push; false only validates and reports dryRun"
+  },
+  "outputSchema": {
+    "pushed": "boolean",
+    "dryRun": "boolean",
+    "remoteUrl": "string — origin remote URL"
+  }
+}

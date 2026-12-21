@@ -1,0 +1,749 @@
+---
+name: liquibase-standards
+description: >-
+  Liquibase changeset 生成与审查规范，适用于多地区服务（owb-nb、venus-*、owb-*）。
+  当用户要求生成、编写、修改、审查或校验 Liquibase XML changeset / changelog，
+  或涉及 DDL、DML（INSERT/UPDATE/DELETE）、context、preConditions、trans_id、
+  changeSet id 时使用。Triggers: generate Liquibase, write changeset, review changelog.
+---
+
+# Liquibase Changeset Standards
+
+## 1. 适用范围
+
+### 1.1 适用对象
+
+- 多地区服务（`owb-nb`、`venus-*`、`owb-*`）中的 Liquibase XML changeset 文件。
+- 用途：生成新的 changeset，或审查已有 changeset。
+
+### 1.2 单地区 / 多地区
+
+| 服务类型 | context 规则（§6.1、§7.1） | 其他规则 |
+|---|---|---|
+| 多地区服务 | 适用 | 全部适用 |
+| 单地区服务 | 不适用 | 全部适用 |
+
+无法确定服务类型时，按 §3 向用户确认，**不得默认按单地区处理**。
+
+### 1.3 不在本 skill 范围
+
+- 环境配置文件（`application-*.properties` / `application-*.yml`）的变更规范，见 §10.2 的附注。
+- 业务 SQL 的性能优化。
+
+---
+
+## 2. 执行流程（必须按顺序执行）
+
+生成 changeset 时，agent **必须**按以下步骤执行，不得跳步：
+
+| 步骤 | 动作 | 依据 |
+|---|---|---|
+| 1 | 前置确认：ticket 号、目标地区、服务类型、目标表 | §3 |
+| 2 | 判定每个变更的类型（DDL / DML），混合时拆分；每个 changeSet 单独一个文件 | §4 |
+| 3 | 取**当前本地时间**生成时间戳；为 INSERT 生成 UUID | §5 |
+| 4 | 按类型套用规则生成 changeSet | §6（DDL）/ §7（DML） |
+| 5 | 对照标准示例检查结构 | §8 |
+| 6 | 按自检清单逐项检查，并**在回复中列出自检结果** | §9 |
+
+审查已有 changeset 时，直接执行步骤 2、4、6，并按 §9 的级别输出问题列表。
+
+---
+
+## 3. 前置确认
+
+### 3.1 必须确认的信息
+
+| 信息 | 用途 | 缺失时的处理 |
+|---|---|---|
+| Jira ticket 号（如 `NBID-4224`） | `author`、`creator`、`modifier`、文件名 | **必须向用户提问确认**，严禁推断 |
+| 目标地区（如 ID / MY / PH） | DML 的 `context` | 按 §3.2 由 ticket 前缀推断；`VENUS-` 开头或前缀不在表中时向用户提问 |
+| 服务类型（单地区 / 多地区） | 是否适用 context 规则 | 无法从服务名判断时向用户提问 |
+| 目标表及变更内容 | 生成 SQL | 不完整时向用户提问 |
+
+> ⚠️ **严禁行为**：不得从当前打开的文件名、编辑器标签页、历史对话或其他上下文推断 ticket 号并直接使用。每次生成任务都必须使用用户**在本次请求中明确提供**的 ticket 号。
+
+### 3.2 Ticket 前缀 → context 映射
+
+| Ticket 前缀 | context | 处理方式 |
+|---|---|---|
+| `NBID` | `id` | 直接使用 |
+| `CUNB` | `id` | 直接使用 |
+| `MYNB` | `my` | 直接使用 |
+| `PHNB`、`PHOWB` | `ph` | 直接使用 |
+| `MDLTH` | `th` | 直接使用 |
+| `MDLHK` | `hk` | 直接使用 |
+| `VNNB` | `vn` | 直接使用 |
+| `MDLJP` | `jp` | 直接使用 |
+| `OPPC` | `hk,hk_pc` | 直接使用（见 §7.1 OPPC 规则） |
+| `VENUS` | — | **必须向用户确认是否需要加 context**，以及加哪些地区 |
+| 其他前缀 | — | 无法推断，必须向用户提问 |
+
+- 前缀匹配不区分大小写（如 `oppc-123` 与 `OPPC-123` 相同）。
+- 按映射表得出 context 后，须在回复中写明"根据 ticket 前缀 `XXX` 使用 context=`xx`"，便于用户核对。
+- 仅 DML 适用本表；DDL 一律不加 context（§6.1）。
+
+---
+
+## 4. 变更类型判定
+
+### 4.1 判定规则
+
+| 写法 | 类型 |
+|---|---|
+| `<addColumn>`、`<dropColumn>`、`<renameColumn>`、`<modifyDataType>`、`<createTable>`、`<dropTable>`、`<createIndex>`、`<dropIndex>`、`<addUniqueConstraint>` 等结构变更标签 | DDL |
+| `<insert>`、`<update>`、`<delete>`、`<loadData>` | DML |
+| `<sql>` 内语句以 `ALTER` / `CREATE` / `DROP` / `TRUNCATE` / `RENAME` 开头 | DDL |
+| `<sql>` 内语句以 `INSERT` / `UPDATE` / `DELETE` 开头 | DML |
+
+> `<sql>` 标签**不得**一律视为 DML，必须按其中的语句判定。
+
+### 4.2 禁止混合【Blocker】
+
+同一个 changeSet **不得**同时包含 DDL 和 DML。
+
+原因：DDL 必须不加 context，DML 必须加 context，两者混合时无法同时满足。出现混合时，必须拆分为独立的 changeSet，并按 §4.3 分别放在不同文件中（DDL 文件序号在前，DML 在后）。
+
+### 4.3 一个文件只能有一个 changeSet【Blocker】
+
+- 每个 Liquibase XML 文件中**只能包含一个** `<changeSet>`。
+- 一次需求需要多个 changeSet 时（如 DDL + DML、不同表的变更），必须生成多个文件，每个文件一个 changeSet。
+- 多个文件的执行顺序由文件名序号（§10.1）和 changelog 的 include 顺序决定，生成时须在回复中说明顺序。
+
+---
+
+## 5. 标识值规则
+
+### 5.1 时间戳格式
+
+| 格式 | 示例 | 说明 |
+|---|---|---|
+| `ZZZ{yyyy}{MM}{dd}{HH}{mm}{ss}` | `ZZZ20260521172401` | `ZZZ` 前缀 + 14 位数字，共 **17 位**；取生成时的本地时间，精确到秒 |
+
+### 5.2 三值一致【Blocker】
+
+同一个 changeSet 内，以下三个值**必须完全相同**：
+
+```
+changeSet id  =  SQL 中写入的 trans_id  =  sqlCheck 中 trans_id >= 的下限
+```
+
+目的：通过 id 直接定位对应的数据变更记录，实现 changeset 与数据行的双向追溯。
+
+### 5.3 唯一性与递增【Blocker】
+
+- changeSet id 在同一服务内**必须全局唯一**。
+- 一次生成多个文件（每个文件一个 changeSet）时，changeSet id 从当前时间开始**按秒递增**（如 `…172401`、`…172402`），不得重复。
+- 生成前应检查目标 changelog 目录中是否已存在相同 id。
+
+### 5.4 时间字段
+
+- `gmt_create`、`gmt_modified` 统一使用 `yyyy-MM-dd HH:mm:ss` 格式。
+- 生成时**建议**取与 changeSet id 对应的时间（如 `ZZZ20260521172401` 对应 `'2026-05-21 17:24:01'`）。
+- **不要求完全一致**：审查时发现 gmt 时间与 changeSet id 时间不一致，只需在结果中**提醒**，不视为违规，不阻断输出。
+
+### 5.5 UUID 规则【Blocker】
+
+- INSERT 的 `id` 必须是标准 UUID：`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`，全部为十六进制字符。
+- 禁止使用自行拼接的值（如 `abc-001`、日期字符串）。
+- **豁免**：目标表为 `flowable.bpm_proc_act_button`（含不带 schema 的 `bpm_proc_act_button`）时，`id` 不强制 UUID，其余必填字段规则不变。
+
+---
+
+## 6. DDL 规则
+
+### 6.1 规则汇总
+
+| # | 规则 | 级别 |
+|---|---|---|
+| D1 | 多地区服务中**不加** `context`，确保所有地区 schema 一致 | Blocker |
+| D2 | **必须**添加 `<preConditions onFail="MARK_RAN">`，防止重复执行报错 | Blocker |
+| D3 | 字段长度 / 类型变更必须与 AC 约定一致（见 §6.3） | Medium |
+
+### 6.2 preConditions 检查条件
+
+| 操作 | preConditions 内容 |
+|---|---|
+| addColumn | `tableExists` + `not columnExists` |
+| dropColumn | `tableExists` + `columnExists` |
+| renameColumn | `columnExists`（旧列）+ `not columnExists`（新列） |
+| modifyDataType | `tableExists` + `columnExists` |
+| createTable | `not tableExists` |
+| dropTable | `tableExists` |
+| createIndex | `tableExists` + `not indexExists` |
+| dropIndex | `indexExists` |
+| `<sql>` 形式的 ALTER | 按实际操作选用以上条件；无法用标签表达时使用 `sqlCheck` 查询 `information_schema` |
+
+> **onFail 取值说明**：DDL 用 `MARK_RAN`，对象已存在 / 不存在时跳过并标记为已执行；DML 的 UPDATE 用 `HALT`，数据状态异常时终止部署（§7.4）；INSERT 不要求加 preConditions，已添加的允许保留且视为合规、无需提醒（§7.2 I4）。
+
+### 6.3 字段长度与 AC 一致
+
+- AC / 设计文档指定了具体长度（如 `varchar(512)`）时，使用该值。
+- AC 描述为"无限制"时，优先使用 `TEXT`，或使用 `varchar(2000)` 并附注释说明。
+- 不得自行以"`varchar(256)` 足够"代替"无限制"的需求；如需调整，须与需求方确认并在 ticket 中记录。
+
+---
+
+## 7. DML 规则
+
+### 7.1 通用规则
+
+| # | 规则 | 级别 |
+|---|---|---|
+| M1 | 多地区服务中**必须**添加 `context`，值与目标地区一致；**例外**：`VENUS-` ticket 经用户确认不加 context 时，须在 changeSet 注释中写明"经用户确认不加 context" | Blocker |
+| M2 | changeSet 内容只包含本 ticket 的变更，不得混入其他 ticket 的数据 | High |
+| M3 | 同表相关的 DELETE / INSERT / UPDATE 放在同一个 changeSet 中 | High |
+
+**context 取值**
+
+| 地区 | context |
+|---|---|
+| Indonesia | `id` |
+| Philippines | `ph` |
+| Malaysia | `my` |
+| Thailand | `th` |
+| Vietnam | `vn` |
+| Hong Kong | `hk` |
+| Japan | `jp` |
+| Hong Kong（OPPC 项目） | `hk,hk_pc` |
+
+- context 值**大小写不敏感**，`th`、`TH`、`Th` 均视为同一个有效值。
+- **context 大小写不构成问题，不得作为提醒输出**。审查时发现 `context="TH"` 而映射表写 `th`，判定为**通过（✅）**，不得标记为"部分通过""风格不符""建议改小写"等，也不得写入问题列表或重要提醒。
+- 多个地区用英文逗号分隔、不加空格，如 `context="id,my"`。
+- **OPPC 规则**：`OPPC-` 开头的 ticket，DML 必须写 `context="hk,hk_pc"`。presit 按 `hk` 执行；OPPC 环境只有带 `hk_pc` 才会执行，缺少会导致 OPPC 环境没有该数据。
+- **VENUS 规则**：仅按 **ticket 前缀**判断，与所改仓库无关（如 `NBID-xxx` 的需求即使改在 `venus-bpm` 中，也按 §3.2 直接使用 `id`）。`VENUS-` 开头的 ticket，是否加 context、加哪些地区，必须先向用户确认，不得自行决定；用户确认不加 context 时，须在 changeSet 注释中写明"经用户确认不加 context"。
+- 允许使用 Liquibase 条件表达式区分环境，如 `th and !omp_th_prod`（非 prod）/ `th and omp_th_prod`（prod），须在 changeSet 注释中说明原因。
+- 除 VENUS 规则中用户明确确认的情况外，**需要在全部地区执行时，必须显式列出全部地区**，不得省略 context。
+
+**ticket 污染判定（M2）**
+
+- 视为污染：SQL 的数据值（如 `creator`、`modifier`）中出现非本 ticket 的 ticket 号。
+- 不视为污染：注释中引用的关联 ticket；与 ticket 格式相似的普通字符串（如 `UTF-8`、`SHA-256`、`ISO-8859-1`）。
+- **`creator` / `modifier` 与 `changeSet.author` 不一致时，只做提醒，不判违规**。详见 §7.2 的"归属字段一致性判定"。
+
+### 7.2 INSERT 规则
+
+| # | 规则 | 级别 |
+|---|---|---|
+| I1 | 必须包含全部必填字段（见下表） | Blocker |
+| I2 | `id` 必须为标准 UUID（豁免见 §5.5） | Blocker |
+| I4 | INSERT **不要求**添加 preConditions；已添加的允许保留。审查时**不提醒、不标记、不影响结论**，视为合规 | — |
+
+**INSERT 必填字段**
+
+| 字段 | 取值 |
+|---|---|
+| `id` | 标准 UUID（§5.5） |
+| `creator` | 本次 ticket 号，与 `author` 一致 |
+| `gmt_create` | 生成时间（§5.4） |
+| `modifier` | 与 `creator` 一致 |
+| `gmt_modified` | 与 `gmt_create` 一致 |
+| `is_deleted` | `'0'` |
+| `trans_id` | 与 changeSet id 一致（§5.2） |
+
+> 以上规则同时适用于 `<sql>` 写法和 `<insert>` 标签写法。
+
+**归属字段一致性判定（`creator` / `modifier` 与 `author`）**
+
+审查时，`creator`、`modifier` 与 `changeSet.author` 不一致，**只做提醒，不判定为违规**，不写入问题列表，不影响审查结论。
+
+| 情况 | 判定 | 级别 |
+|---|---|---|
+| 三值完全一致 | ✅ 通过 | — |
+| `creator` / `modifier` 与 `author` 不一致（如 `author="liquibase_ui_editor"`、`creator="/MDLTH-7852"`） | ⚠️ 提醒（列出实际值，供用户判断是否有意为之） | 提醒 |
+| `creator` / `modifier` / `author` **字段缺失** | ❌ 不通过 | Blocker |
+| `creator` / `modifier` **值为空字符串或仅含空白** | ❌ 不通过 | Blocker |
+
+提醒输出要求：
+
+- 在自检结果中把第 9 项标为 **⚠️ 提醒**（不是 ❌），并写明 `author` / `creator` / `modifier` 的实际取值。
+- 不作为问题写入「发现的问题」章节，不参与 Blocker / High 统计。
+- 若同时存在字段缺失或空值，则按 Blocker 处理，此时不受本提醒规则豁免。
+
+> 原因：`creator` / `modifier` 反映数据写入来源，可能是 UI 工具（如 `liquibase_ui_editor`）或其他 ticket 关联写入，与 `author`（changeSet 归属）在语义上不必然相同。
+>
+> `<loadData>`（CSV 加载）的必填列要求暂未定义。生成或审查中遇到 `<loadData>` 时，**必须向用户确认**是否按本节要求检查必填列，不得自行决定。
+
+### 7.3 UPDATE 必填 SET 字段
+
+| # | 规则 | 级别 |
+|---|---|---|
+| U1 | SET 子句必须包含 `modifier`、`gmt_modified`、`trans_id` | Blocker |
+
+| 字段 | 取值 |
+|---|---|
+| `modifier` | 本次 ticket 号 |
+| `gmt_modified` | 生成时间（§5.4） |
+| `trans_id` | 与 changeSet id 一致（§5.2） |
+
+> 同时适用于 `<sql>` 写法和 `<update>` 标签写法。
+
+### 7.4 UPDATE preConditions
+
+| # | 规则 | 级别 |
+|---|---|---|
+| U2 | 必须添加 `<preConditions onFail="HALT">` + `<sqlCheck expectedResult="0">` | Blocker |
+| U3 | sqlCheck 的 `trans_id >=` 下限与 changeSet id 一致 | Blocker |
+
+**sqlCheck 构造规则**
+
+1. 使用 `SELECT COUNT(1) FROM <schema>.<table>`。
+2. WHERE 条件取 UPDATE 的定位条件，并追加 `AND trans_id >= '<changeSet id>'`。
+3. `expectedResult="0"`：不存在已被本次或更晚变更修改过的目标数据时，才允许执行。
+4. `onFail="HALT"`：条件不满足时立即终止部署。
+
+**SET 修改了 WHERE 字段时的写法**
+
+如果 SET 修改了 WHERE 中使用的字段（如 `SET benefit_sub_type = 'TFL' WHERE benefit_sub_type = 'CFL'`），执行后原 WHERE 已匹配不到这些行，sqlCheck 无法检测出"已执行"。此时：
+
+- sqlCheck 的 WHERE **改用不会被修改的定位条件**（如 `id`、其他业务键），再追加 `trans_id >=` 条件；
+- 如果没有其他稳定的定位条件，使用修改**后**的值构造 sqlCheck，并在 changeSet 注释中说明。
+
+> 说明：Liquibase 本身通过 DATABASECHANGELOG 防止同一 changeSet 重复执行。本规则的主要作用是检测目标数据是否已被本次或更晚的变更修改，防止覆盖较新的数据。
+
+### 7.5 DELETE 规则
+
+| # | 规则 | 级别 |
+|---|---|---|
+| X1 | **推荐** DELETE 的 WHERE 条件使用以下两种之一：① 按 `id`；② 按 `trans_id`，且该值 = 本 changeSet id = 本 changeSet 中 INSERT 的 trans_id | 推荐 |
+| X2 | DELETE 使用其他条件（业务字段，如 `dict_code`、`type_code`、`role_code`；或与本 changeSet 不一致的 `trans_id`）时，**不判定为不通过**，但必须作为**重要提醒**输出（见下文） | 重要提醒 |
+
+**X2 重要提醒的输出要求**
+
+审查或生成结果中出现业务字段 DELETE 时，agent 必须：
+
+1. 在自检结果**最前面**单独列出"⚠️ 重要提醒"，不得只放在表格中。
+2. 写明 WHERE 条件，以及可能命中的范围（如"8 个 dict_code × 2 种 language，最多 16 行"）。
+3. 指出风险：可能删除其他 ticket / 其他地区写入的记录。
+4. 与本 changeSet 的 INSERT 对比：说明删除范围是否大于插入范围（如"删除最多 16 行，仅插入 1 行"）。
+5. 给出替代建议：改为按 `id` 删除，并附查询待删记录 id 的 SQL。
+6. 由用户决定是否保留，agent 不得自行改写为按 id 删除。
+
+**生成时**：agent 默认按 `id` 或本批 `trans_id` 生成 DELETE；只有用户明确要求按业务字段删除时，才生成业务字段 DELETE，并在 changeSet 注释中写明删除范围和原因。
+
+**说明**
+
+- 按 `trans_id` 删除**只能清理本 changeSet 写入过的数据**（如手工 patch、执行中断的残留），无法删除其他变更写入的旧记录。
+- 单纯的 DELETE（没有对应的 INSERT）同样适用 X1、X2 和 §7.1 的通用规则，但不适用 §7.6 R2。
+
+### 7.6 DELETE + INSERT 记录替换
+
+| # | 规则 | 级别 |
+|---|---|---|
+| R1 | 替换同一张表的记录时，DELETE 与 INSERT 必须在**同一个 changeSet** 中，先 DELETE 后 INSERT | High |
+| R2 | 按 `id` 删除时，被删除的记录必须是本次替换的**同一业务记录**或**本批数据**，不得删除其他记录（判定见下文）；业务字段 DELETE 不适用 R2，按 §7.5 X2 重要提醒处理 | High |
+
+**R2 判定结果**
+
+| 情况 | 结果 |
+|---|---|
+| DELETE 的 `id` 与 INSERT 的 `id` 相同 | ✅ 通过 |
+| 按 `trans_id` 删除，且 trans_id = 本 changeSet id = INSERT 的 trans_id | ✅ 通过 |
+| `id` 不同，有依据证明被删的是**同一业务记录的旧版本** | ✅ 通过 |
+| `id` 不同，有依据表明被删的是**其他记录** | ❌ High |
+| `id` 不同，按依据 0–2 仍无法判断 | ⚠️ 必须询问用户，不得直接判定违规或通过 |
+
+**R2 判定依据（按顺序执行）**
+
+0. **搜索仓库**：在当前仓库的 changelog 目录中搜索被删 `id`，找到**最早写入该 id 的 INSERT**，将其业务列与本次 INSERT 逐列比对。业务列指除系统字段（`id`、`creator`、`gmt_create`、`modifier`、`gmt_modified`、`is_deleted`、`trans_id`）以外的列；能明确识别业务键时，以业务键为准。
+   - 业务键相同 → 同一业务记录的旧版本，✅ 通过。
+   - 业务键不同 → 删除了其他记录，❌ High；在结果中列出来源文件和差异列。
+   - 搜索不到（如手工 patch 的数据）→ 继续依据 1。
+   - 无法确定哪些列构成业务键 → 列出比对结果，向用户确认。
+1. **changeSet 注释**：注释中写明被删记录的业务键（推荐写法如下），与本次 INSERT 比对。
+2. **用户提供的信息**：用户在对话中确认，或提供被删记录的查询结果。
+3. 以上都无法判断 → **询问用户**："被删 id `xxx` 是否为同一业务记录的旧版本？"
+
+推荐注释写法：
+
+```xml
+<!-- 替换旧记录: id=<被删 id>
+     (业务键: region=TH, application=venus-product-center, code_type=productChannelFollowSystemCode) -->
+```
+
+> R2 仅在 DELETE 与 INSERT 针对同一张表、且表示记录替换时适用。
+
+---
+
+## 8. 标准示例
+
+> 以下 ✅ 示例全部符合本规范，可直接作为模板。生成时必须替换 ticket 号、时间戳、UUID、表名和业务值。
+> 每个 ❌ 反例**只违反一条规则**，并标注违反的规则编号。
+
+### 8.1 DDL
+
+#### ✅ addColumn
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224">
+    <preConditions onFail="MARK_RAN">
+        <tableExists tableName="nb_policy"/>
+        <not>
+            <columnExists tableName="nb_policy" columnName="new_field"/>
+        </not>
+    </preConditions>
+    <addColumn tableName="nb_policy">
+        <column name="new_field" type="varchar(64)" remarks="新字段备注"/>
+    </addColumn>
+</changeSet>
+```
+
+#### ✅ modifyDataType
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224">
+    <preConditions onFail="MARK_RAN">
+        <tableExists tableName="nb_policy"/>
+        <columnExists tableName="nb_policy" columnName="gio_campaign_code"/>
+    </preConditions>
+    <modifyDataType tableName="nb_policy" columnName="gio_campaign_code" newDataType="varchar(256)"/>
+</changeSet>
+```
+
+#### ✅ createIndex
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224">
+    <preConditions onFail="MARK_RAN">
+        <tableExists tableName="nb_policy"/>
+        <not>
+            <indexExists tableName="nb_policy" indexName="idx_nb_policy_code"/>
+        </not>
+    </preConditions>
+    <createIndex tableName="nb_policy" indexName="idx_nb_policy_code">
+        <column name="policy_code"/>
+    </createIndex>
+</changeSet>
+```
+
+### 8.2 INSERT
+
+#### ✅ `<sql>` 写法
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <sql>
+        INSERT INTO owb_nb.cfg_example (`id`, `name`, `creator`, `gmt_create`, `modifier`, `gmt_modified`, `is_deleted`, `trans_id`)
+        VALUES ('3f6c2a1e-8b4d-4c7a-9e21-5d0b7f9a1c34', '示例名称', 'NBID-4224', '2026-05-21 17:24:01', 'NBID-4224', '2026-05-21 17:24:01', '0', 'ZZZ20260521172401');
+    </sql>
+</changeSet>
+```
+
+### 8.3 UPDATE
+
+#### ✅ WHERE 字段未被修改
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <preConditions onFail="HALT">
+        <and>
+            <tableExists tableName="cfg_factoring_houses"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(1) FROM owb_nb.cfg_factoring_houses
+                WHERE creator = 'NBID-4224'
+                AND trans_id >= 'ZZZ20260521172401';
+            </sqlCheck>
+        </and>
+    </preConditions>
+    <sql>
+        UPDATE owb_nb.cfg_factoring_houses
+        SET renewal_pay_type = 'N',
+            modifier = 'NBID-4224',
+            gmt_modified = '2026-05-21 17:24:01',
+            trans_id = 'ZZZ20260521172401'
+        WHERE creator = 'NBID-4224';
+    </sql>
+</changeSet>
+```
+
+#### ✅ SET 修改了 WHERE 字段（sqlCheck 改用修改后的值，并注释说明）
+
+```xml
+<changeSet id="ZZZ20260521172402" author="NBID-4224" context="id">
+    <!-- benefit_sub_type 被修改，sqlCheck 使用修改后的值 'TFL' 检测是否已执行 -->
+    <preConditions onFail="HALT">
+        <and>
+            <tableExists tableName="cfg_plan_tsar_calculation"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(1) FROM owb_nb.cfg_plan_tsar_calculation
+                WHERE benefit_sub_type = 'TFL'
+                AND trans_id >= 'ZZZ20260521172402';
+            </sqlCheck>
+        </and>
+    </preConditions>
+    <sql>
+        UPDATE owb_nb.cfg_plan_tsar_calculation
+        SET benefit_sub_type = 'TFL',
+            modifier = 'NBID-4224',
+            gmt_modified = '2026-05-21 17:24:02',
+            trans_id = 'ZZZ20260521172402'
+        WHERE benefit_sub_type = 'CFL';
+    </sql>
+</changeSet>
+```
+
+#### ✅ OPPC ticket（context = hk,hk_pc）
+
+```xml
+<changeSet id="ZZZ20260521172403" author="OPPC-1024" context="hk,hk_pc">
+    <preConditions onFail="HALT">
+        <and>
+            <tableExists tableName="cfg_example"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(1) FROM owb_nb.cfg_example
+                WHERE id = '3f6c2a1e-8b4d-4c7a-9e21-5d0b7f9a1c34'
+                AND trans_id >= 'ZZZ20260521172403';
+            </sqlCheck>
+        </and>
+    </preConditions>
+    <sql>
+        UPDATE owb_nb.cfg_example
+        SET status = 'A',
+            modifier = 'OPPC-1024',
+            gmt_modified = '2026-05-21 17:24:03',
+            trans_id = 'ZZZ20260521172403'
+        WHERE id = '3f6c2a1e-8b4d-4c7a-9e21-5d0b7f9a1c34';
+    </sql>
+</changeSet>
+```
+
+### 8.4 DELETE + INSERT 记录替换
+
+#### ✅ 同一 changeSet，id 一致
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <delete tableName="rule_set">
+        <where>id = 'e140f17f-3642-411d-932e-5dd080043783'</where>
+    </delete>
+    <insert tableName="rule_set">
+        <column name="id" value="e140f17f-3642-411d-932e-5dd080043783"/>
+        <column name="name" value="新规则名称"/>
+        <column name="creator" value="NBID-4224"/>
+        <column name="gmt_create" value="2026-05-21 17:24:01"/>
+        <column name="modifier" value="NBID-4224"/>
+        <column name="gmt_modified" value="2026-05-21 17:24:01"/>
+        <column name="is_deleted" value="0"/>
+        <column name="trans_id" value="ZZZ20260521172401"/>
+    </insert>
+</changeSet>
+```
+
+#### ✅ 按本批 trans_id 清理后重新插入
+
+```xml
+<changeSet id="ZZZ20260616024047" author="NBID-4374" context="id">
+    <sql>
+        DELETE FROM cfg_factoring_houses WHERE trans_id = 'ZZZ20260616024047';
+        INSERT INTO cfg_factoring_houses (`id`, `region_code`, `bank_code`, `trans_id`, `creator`, `modifier`, `gmt_create`, `gmt_modified`, `is_deleted`)
+        VALUES ('c7188a5a-861c-4273-9cd3-1833848d2332', 'ID', 'OCBC05', 'ZZZ20260616024047', 'NBID-4374', 'NBID-4374', '2026-06-16 02:40:47', '2026-06-16 02:40:47', '0');
+    </sql>
+</changeSet>
+```
+
+#### ✅ id 不同，替换同一业务记录的旧版本（注释写明业务键）
+
+```xml
+<changeSet id="ZZZ20260521172401" author="MDLTH-1001" context="th">
+    <!-- 替换旧记录: id=0d6f2b7a-5c1e-4f3a-9b8d-2e4c6a8f1b30
+         (业务键: region=TH, application=venus-product-center, code_type=productChannelFollowSystemCode) -->
+    <delete tableName="cfg_regional_default_value">
+        <where>id = '0d6f2b7a-5c1e-4f3a-9b8d-2e4c6a8f1b30'</where>
+    </delete>
+    <insert tableName="cfg_regional_default_value">
+        <column name="id" value="7a1c9e3b-2d4f-4b6a-8c0e-1f3a5b7d9e21"/>
+        <column name="region" value="TH"/>
+        <column name="application" value="venus-product-center"/>
+        <column name="code_type" value="productChannelFollowSystemCode"/>
+        <column name="default_value" value="LA"/>
+        <column name="creator" value="MDLTH-1001"/>
+        <column name="gmt_create" value="2026-05-21 17:24:01"/>
+        <column name="modifier" value="MDLTH-1001"/>
+        <column name="gmt_modified" value="2026-05-21 17:24:01"/>
+        <column name="is_deleted" value="0"/>
+        <column name="trans_id" value="ZZZ20260521172401"/>
+    </insert>
+</changeSet>
+```
+
+### 8.5 反例
+
+#### ❌ M1：DML 缺少 context（会在所有地区执行；`VENUS-` ticket 经用户确认的除外）
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224">
+    <sql>
+        UPDATE owb_nb.nb_policy SET status = 'A' WHERE ...;
+    </sql>
+</changeSet>
+```
+
+#### ❌ D2：DDL 缺少 preConditions（索引已存在时部署失败）
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224">
+    <createIndex tableName="nb_policy" indexName="idx_nb_policy_code">
+        <column name="policy_code"/>
+    </createIndex>
+</changeSet>
+```
+
+#### ❌ §4.2：DDL 与 DML 混在同一 changeSet
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <addColumn tableName="nb_policy">...</addColumn>
+    <sql>UPDATE owb_nb.nb_policy SET ...;</sql>
+</changeSet>
+```
+
+#### ❌ U3：sqlCheck 下限与 changeSet id 不一致
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <preConditions onFail="HALT">
+        <sqlCheck expectedResult="0">
+            SELECT COUNT(1) FROM ... AND trans_id >= 'ZZZ20260520172401';
+        </sqlCheck>
+    </preConditions>
+    ...
+</changeSet>
+```
+
+#### ❌ R1：DELETE 与 INSERT 拆在两个 changeSet（中间失败会留下数据空洞；拆成两个文件同样错误）
+
+> 本反例仅用于说明 R1；同一文件出现两个 changeSet 也违反 §4.3。
+
+```xml
+<changeSet id="ZZZ20260521172401" author="NBID-4224" context="id">
+    <delete tableName="rule_set"><where>id = 'e140f17f-...'</where></delete>
+</changeSet>
+<changeSet id="ZZZ20260521172402" author="NBID-4224" context="id">
+    <insert tableName="rule_set">...</insert>
+</changeSet>
+```
+
+#### ❌ R2：删除的 id 属于其他记录
+
+按依据 0 搜索仓库，被删 id 最早写入时的业务键与本次 INSERT 不同（例如被删的是 HK 的配置，本次插入的是 TH 的配置），删除后会影响其他地区或功能。
+
+```xml
+<changeSet id="ZZZ20260521172401" author="MDLTH-1001" context="th">
+    <delete tableName="cfg_regional_default_value">
+        <where>id = '<属于其他业务记录的 id>'</where>
+    </delete>
+    <insert tableName="cfg_regional_default_value">
+        <column name="region" value="TH"/>
+        ...
+    </insert>
+</changeSet>
+```
+
+#### ⚠️ X2：DELETE 使用业务字段作为条件（不判定不通过，必须作为重要提醒输出）
+
+```xml
+<delete tableName="role_config">
+    <where>role_code = 'AGENT'</where>
+</delete>
+```
+
+---
+
+## 9. 自检清单
+
+生成或审查完成后，**必须**逐项检查，并在回复中以表格列出每项结果（✅ / ❌ / ⚠️ 重要提醒 / ⚠️ 待用户确认 / 不适用）。
+
+| # | 检查项 | 级别 | 章节 |
+|---|---|---|---|
+| 1 | ticket 号由用户在本次请求中明确提供 | Blocker | §3.1 |
+| 2 | DDL 与 DML 未混在同一 changeSet | Blocker | §4.2 |
+| 3 | 每个文件只有一个 changeSet | Blocker | §4.3 |
+| 4 | changeSet id 格式为 17 位 `ZZZyyyyMMddHHmmss`，全局唯一 | Blocker | §5.1、§5.3 |
+| 5 | changeSet id = trans_id = sqlCheck 下限 | Blocker | §5.2 |
+| 6 | DDL 未加 context（多地区服务） | Blocker | §6.1 D1 |
+| 7 | DDL 有 `preConditions onFail="MARK_RAN"`，检查条件正确 | Blocker | §6.1 D2、§6.2 |
+| 8 | DML 有正确的 context（按 §3.2 映射；OPPC 为 `hk,hk_pc`；VENUS 已向用户确认）。**大小写不敏感**，`TH` 与 `th` 等价，均判通过，不得作为提醒 | Blocker | §3.2、§7.1 M1 |
+| 9 | INSERT 包含全部必填字段，id 为标准 UUID。**`creator` / `modifier` 与 `author` 不一致只做提醒，不判违规**（字段缺失或空值仍为 Blocker） | Blocker | §7.2 |
+| 10 | UPDATE 的 SET 包含 modifier / gmt_modified / trans_id | Blocker | §7.3 |
+| 11 | UPDATE 有 `preConditions onFail="HALT"` + sqlCheck | Blocker | §7.4 |
+| 12 | changeSet 内容只属于本 ticket | High | §7.1 M2 |
+| 13 | 同表 DML 在同一 changeSet | High | §7.1 M3 |
+| 14 | DELETE 条件为 `id` 或本批 `trans_id`；使用业务字段时列为重要提醒（不阻断） | 重要提醒 | §7.5 X1、X2 |
+| 15 | DELETE + INSERT 替换：同一 changeSet、先删后插；被删记录为同一业务记录或本批数据（按 §7.6 依据 0–3 判定，无法判定时询问用户） | High | §7.6 R1、R2 |
+| 16 | 字段长度 / 类型与 AC 一致 | Medium | §6.3 |
+| 17 | INSERT 自带 preConditions 视为合规，**不提醒、不标记、不影响结论** | — | §7.2 I4 |
+| 18 | gmt_create / gmt_modified 与 changeSet id 时间一致（不一致仅提醒） | 提示 | §5.4 |
+| 19 | 文件名符合 `yyyyMMdd-序号-操作-ticket号.xml`，ticket 号后可带任意附加段（如 `-mg`、`-xx`）仍算符合。**文件名问题一律仅作提醒**，不阻断、不写入问题列表、不影响结论 | 提醒 | §10.1 |
+
+**处理规则**
+
+- **Blocker / High** 未通过：禁止输出最终结果，必须先修正再重新自检。
+- **⚠️ 重要提醒**：不阻断输出，但必须在结果**最前面**单独列出，并按 §7.5 X2 说明范围、风险和替代建议。
+- **⚠️ 待用户确认**：先向用户提问，得到答复后再判定该项结果。
+- **Medium** 未通过：可以输出，但必须在回复中列出问题和建议。
+- **提醒 / 提示** 项未满足：仅作提醒，不影响输出，不写入「发现的问题」章节。
+
+---
+
+## 10. 附录
+
+### 10.1 文件命名（建议，不强制）
+
+推荐格式：`yyyyMMdd-序号-操作-ticket号.xml`
+
+| 部分 | 说明 |
+|---|---|
+| `yyyyMMdd` | 创建日期 |
+| 序号 | 两位数字，当天第几个文件（01、02…） |
+| 操作 | 驼峰写法，如 `alterTable`、`insertData`、`updateData` |
+| ticket 号 | 本次 ticket 号 |
+
+示例：`20260521-01-updateData-NBID-4224.xml`
+
+**ticket 号后可带任意附加段**，均视为符合格式：
+
+| 文件名 | 判定 |
+|---|---|
+| `20260521-01-updateData-NBID-4224.xml` | ✅ 符合 |
+| `20260521-01-updateData-NBID-4224-mg.xml` | ✅ 符合（附加 `-mg`） |
+| `20260521-01-updateData-NBID-4224-3203-mg.xml` | ✅ 符合（多段附加） |
+| `20260521-01-updateData-NBID-4224-xx.xml` | ✅ 符合（任意附加段） |
+| `20260521-01-updateData.xml` | ⚠️ 提醒（缺 ticket 号段） |
+
+> **文件名问题一律仅作提醒**：不阻断生成或提交，不作为问题写入「发现的问题」章节，不影响结论。用户指定了文件名时以用户为准。
+
+### 10.2 配置文件附注（不属于 changeset 规则）
+
+- 环境配置文件（`application-*.properties` / `application-*.yml`）的变更不得与 Liquibase changeset 混在同一提交中。
+- 数据库主机、账号、密码必须使用环境变量占位符，禁止硬编码：
+
+```properties
+# ✅ 正确
+spring.datasource.druid.my.url=jdbc:mysql://${MY_MYSQL_HOST}:3306/owb_nb?...
+spring.datasource.druid.my.username=${MY_MYSQL_USER}
+spring.datasource.druid.my.password=${MY_MYSQL_PW}
+
+# ❌ 错误（硬编码主机名）
+spring.datasource.druid.my.url=jdbc:mysql://xxx.mysql.database.azure.com:3306/owb_nb?...
+```
+
+### 10.3 常见错误速查
+
+| 错误 | 后果 | 正确做法 | 章节 |
+|---|---|---|---|
+| DML changeSet 无 context | 在所有地区执行，影响非目标地区 | 添加目标地区 context（`VENUS-` 经用户确认的除外） | §7.1 |
+| OPPC ticket 只写了 `hk` | OPPC 环境不执行，缺少数据 | 写 `context="hk,hk_pc"` | §7.1 |
+| DDL 加了 context | 部分地区 schema 不一致 | 删除 context | §6.1 |
+| DDL 与 DML 混在同一 changeSet | context 规则无法满足 | 拆分为两个文件 | §4.2 |
+| 一个文件写了多个 changeSet | 违反团队规范，难以单独回滚 / 追溯 | 每个 changeSet 单独一个文件 | §4.3 |
+| DDL 无 preConditions | 重复部署报错，应用无法启动 | 添加 `MARK_RAN` 检查 | §6.2 |
+| UPDATE 无 preConditions | 较新的数据被覆盖 | 添加 `HALT` + sqlCheck | §7.4 |
+| sqlCheck 下限与 changeSet id 不一致 | 防重检测失效 | 三值统一 | §5.2 |
+| SET 修改了 WHERE 字段，sqlCheck 仍用原条件 | 防重检测失效 | 改用稳定定位条件或修改后的值 | §7.4 |
+| INSERT id 非 UUID（照抄示例或自行拼接） | 违反表约定，追溯困难 | 生成标准 UUID | §5.5 |
+| INSERT / UPDATE 缺少必填字段 | 无法追溯变更来源和时间 | 补全必填字段 | §7.2、§7.3 |
+| DELETE 使用业务字段条件（重要提醒，不阻断） | 可能误删其他 ticket / 地区的数据 | 推荐改为按 id 或本批 trans_id；保留时须由用户确认 | §7.5 X2 |
+| 按 trans_id 删除，但 trans_id 与本 changeSet 不一致（重要提醒，不阻断） | 可能误删其他变更的数据 | 推荐 trans_id 等于本 changeSet id | §7.5 X2 |
+| DELETE 删除了其他业务记录的 id | 误删其他地区 / 功能的配置 | 按依据 0 搜索仓库比对业务键 | §7.6 R2 |
+| `creator` / `modifier` 与 `author` 不一致（仅提醒，不阻断） | 数据来源与 changeSet 归属不同，需人工确认是否有意为之 | 如为用户有意保留则无需处理；字段缺失或空值仍为 Blocker | §7.2 |
+| 混入其他 ticket 的数据（`creator` / `modifier` 不一致除外） | 难以回滚，数据污染 | 按 ticket 拆分 | §7.1 |
+| 字段长度与 AC 不一致 | 验收失败，需二次变更 | 核对 AC | §6.3 |

@@ -1,0 +1,7 @@
+{
+  "id": "template-review",
+  "type": "skill",
+  "name": "Template Review",
+  "description": "Review the developed template against the requirement (wordPath) and, where applicable, the baseTemplate. For email: a single whole-file diff. For attachment: header/footer/content are diffed separately. Every diff block is classified as 'content' (variables/wording — must reach 100% accuracy, loop back to the dev skill if any remain) or 'format' (whitespace/layout — may be left as-is). Returns pass/fail plus the list of blocking diffs.",
+  "tools": ["html-diff-compare", "attachment-structure-split", "word-parse"]
+}

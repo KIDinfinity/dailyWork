@@ -1,0 +1,33 @@
+{
+  "id": "email-workflow",
+  "type": "workflow",
+  "name": "Email Workflow",
+  "description": "End-to-end flow for developing an email HTML template: sync repo -> parse requirement -> develop -> review -> loop back to develop until content/wording is 100% correct -> commit & (optionally) push.",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "repo-sync",
+      "description": "Checkout master, pull latest (or reuse an existing `branch`), then create/checkout feature|hotfix/{jiraNo}_{author}_{shortMsg}."
+    },
+    {
+      "id": "step2",
+      "skillId": "requirement-intake",
+      "description": "Parse wordPath into sections and resolve the emailRootPath file path for the given region/templateCode."
+    },
+    {
+      "id": "step3",
+      "skillId": "email-template-dev",
+      "description": "If templateCode's file exists, diff it against the requirement/baseTemplate and edit the differences; otherwise copy from baseTemplate (if provided) or create a new file, matching the requirement."
+    },
+    {
+      "id": "step4",
+      "skillId": "template-review",
+      "description": "Diff the developed file content against the requirement/baseTemplate. If any 'content' (variable/wording) diffs remain, go back to step3; 'format' diffs can be ignored."
+    },
+    {
+      "id": "step5",
+      "skillId": "branch-submit",
+      "description": "Once review passes, commit the change on the working branch (push only if explicitly requested)."
+    }
+  ]
+}

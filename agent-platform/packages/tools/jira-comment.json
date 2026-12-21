@@ -1,0 +1,21 @@
+{
+  "id": "jira-comment",
+  "type": "tool",
+  "name": "Jira Comment",
+  "description": "Push a comment to a Jira ticket. Supports adding comments, attaching files, transitioning status, and adding labels.",
+  "inputSchema": {
+    "ticketKey": "string (required) — Jira ticket key, e.g. NBID-4013",
+    "comment": "string (required) — Comment text to post on the ticket (supports markdown)",
+    "files": "array (optional) — List of file paths to attach to the ticket",
+    "transition": "string (optional) — Target status to transition the ticket to, e.g. 'Code Review', 'In Progress', 'Done'",
+    "label": "string (optional) — Label to add to the ticket, e.g. 'AI_Dev'",
+    "runId": "string (optional) — Unique run identifier for tracking AI-generated attachments"
+  },
+  "outputSchema": {
+    "commentId": "string — ID of the created comment",
+    "commentUrl": "string — URL to view the comment",
+    "attachedFiles": "array — List of successfully attached files with their Jira attachment IDs",
+    "transitionedTo": "string — New status after transition (if transition was requested)",
+    "labelAdded": "string — Label that was added (if label was requested)"
+  }
+}

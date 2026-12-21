@@ -1,0 +1,7 @@
+{
+  "id": "jira-intake",
+  "type": "skill",
+  "name": "Jira Intake",
+  "description": "Fetch a Jira ticket with all its details (summary, description, status, assignee, labels, components, comments, attachments) and optionally follow linked Jira tickets to gather full context. This is the first step in both the story-design and story-review workflows.",
+  "tools": ["jira-fetch"]
+}

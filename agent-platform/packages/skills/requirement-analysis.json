@@ -1,0 +1,7 @@
+{
+  "id": "requirement-analysis",
+  "type": "skill",
+  "name": "Requirement Analysis",
+  "description": "Analyze the Jira ticket requirements extracted by jira-intake. Break down the story into: (1) business context and goals, (2) acceptance criteria (AC) extracted from description and comments, (3) technical constraints and dependencies, (4) linked tickets and their impact. Produces a structured requirement analysis document.",
+  "tools": ["jira-fetch"]
+}

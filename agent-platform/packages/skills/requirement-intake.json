@@ -1,0 +1,7 @@
+{
+  "id": "requirement-intake",
+  "type": "skill",
+  "name": "Requirement Intake",
+  "description": "Parse the requirement Word document (wordPath) into structured sections, and resolve the real on-disk paths for the target region/templateCode (emailRootPath or attachmentRootPath, plus templateBasePath/templateRenderPath when needed) so downstream dev/review skills know exactly which files to read, diff or create.",
+  "tools": ["word-parse", "path-resolver"]
+}

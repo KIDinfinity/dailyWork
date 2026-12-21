@@ -1,0 +1,7 @@
+{
+  "id": "template-branch-submit",
+  "type": "skill",
+  "name": "Template Branch Submit",
+  "description": "Stage all changes in venus-message-center, commit with message '{jiraNo} frank_updateTemplate{msg}_aiV{index}', and push the current branch to origin.\n\nCommit message _aiV{index} auto-increment rule:\n1. Before committing, run `git log --oneline -100` to fetch the last 100 commit messages.\n2. Search for commits whose message starts with the same jiraNo and ends with `_aiV{N}` (e.g. VENUS-18477 frank_updateTemplateCounterOffer_Letter_aiV0, VENUS-18477 frank_updateTemplateCounterOffer_Letter_aiV1).\n3. If found, reuse the same commit message prefix (including msg), and increment the index: use the highest N found + 1.\n4. If no matching commit found, start from _aiV0.\n\nNever force push — refuse if the remote already has the branch or if the target is a protected branch.",
+  "tools": ["git-commit-push-mc"]
+}

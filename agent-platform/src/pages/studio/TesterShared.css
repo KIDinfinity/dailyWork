@@ -1,0 +1,110 @@
+.tester-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tester-header {
+  margin-bottom: 8px;
+}
+
+.tester-config-card .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tester-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tester-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tester-code-input textarea {
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-size: 12px;
+}
+
+.tester-code-output {
+  background: var(--color-code-bg, #1e1e1e);
+  color: var(--color-code-text, #d4d4d4);
+  padding: 12px;
+  border-radius: 8px;
+  max-height: 300px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tester-result-card {
+  border-color: var(--color-primary);
+}
+
+.tester-generating {
+  text-align: center;
+  padding: 48px 0;
+}
+
+.tester-validation {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.tester-agent-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tester-agent-card {
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.tester-agent-card.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.tester-chain-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tester-schema-collapse {
+  margin-top: 4px;
+}
+
+.tester-schema-collapse .ant-collapse-header {
+  color: var(--color-text-primary) !important;
+  padding: 8px 12px !important;
+}
+
+.tester-schema-collapse .ant-collapse-content-box {
+  padding: 8px 12px !important;
+}
+
+/* Fix Descriptions text color in dark theme */
+.tester-schema-collapse .ant-descriptions-item-label,
+.tester-schema-collapse .ant-descriptions-item-content {
+  color: var(--color-text-primary) !important;
+}
+
+.tester-schema-collapse .ant-descriptions-item-label {
+  background: var(--color-bg-page) !important;
+}
+
+.tester-schema-collapse .ant-descriptions-item-content {
+  background: var(--color-bg-light) !important;
+}

@@ -1,0 +1,14 @@
+{
+  "id": "fs-write-file",
+  "type": "tool",
+  "name": "FS Write File",
+  "description": "Create or overwrite a text file, auto-creating parent directories as needed.",
+  "inputSchema": {
+    "path": "string (required) — absolute file path",
+    "content": "string (required) — full file content to write"
+  },
+  "outputSchema": {
+    "written": "boolean",
+    "path": "string — the path written to"
+  }
+}

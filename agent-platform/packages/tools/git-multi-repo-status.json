@@ -1,0 +1,13 @@
+{
+  "id": "git-multi-repo-status",
+  "type": "tool",
+  "name": "Git Multi-Repo Status",
+  "description": "Scan multiple git repositories for current branch, working-tree status (git status --porcelain), diff summary (git diff --stat), recent commits, and (optionally) full diffs. Used by the story agent to check which codebases have uncommitted changes for review.",
+  "inputSchema": {
+    "repos": "array (required) — List of repo objects: [{ path: string, baseBranch?: string }]. baseBranch defaults to 'presit'.",
+    "includeDiff": "boolean (optional, default false) — Include full diff output for repos with changes."
+  },
+  "outputSchema": {
+    "results": "array — Per-repo status: { path, currentBranch, baseBranch, hasChanges, changedFiles, diffStat, recentCommits, diff?, commitsAgainstBase?, diffAgainstBase? }"
+  }
+}

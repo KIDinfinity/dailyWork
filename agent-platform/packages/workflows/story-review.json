@@ -1,0 +1,28 @@
+{
+  "id": "story-review",
+  "type": "workflow",
+  "name": "Story Review",
+  "description": "End-to-end story review workflow: (1) Fetch Jira ticket with all comments and linked tickets for full context, (2) Analyze requirements — extract AC and expected behavior, (3) Scan selected codebases for uncommitted changes and recent commits, (4) Review code changes against AC, producing structured findings categorized by severity (P0/P1/P2/P3), (5) Write the review output as a Markdown file to copilot-output/{jiraNo}/review.md.",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "jira-intake",
+      "description": "Fetch the Jira ticket (jiraNo) with all comments, attachments, and follow linked Jira tickets to gather full context."
+    },
+    {
+      "id": "step2",
+      "skillId": "requirement-analysis",
+      "description": "Analyze the ticket: extract acceptance criteria (AC), expected behavior, and key requirements that the code changes must satisfy."
+    },
+    {
+      "id": "step3",
+      "skillId": "code-review-findings",
+      "description": "Scan the selected repos for uncommitted changes (via git-multi-repo-status), then review the diffs against the AC. Produce findings categorized as P0 (blocker), P1 (major), P2 (minor), P3 (suggestion)."
+    },
+    {
+      "id": "step4",
+      "skillId": "output-writer",
+      "description": "Write the complete review output as a Markdown file to /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/review.md. The file MUST use EXACTLY these section headings in order: ## 改动概览, ## Findings, ## 注意事项, ## 结论. Under ## Findings, MUST include ALL FOUR sub-headings: ### P0 阻断, ### P1 重要, ### P2 建议, ### P3 优化 — each must appear even if empty (write '无 P0 阻断' etc.). ## Findings ONLY contains issues that NEED TO BE FIXED. Passing items go in 改动概览 or 注意事项. Table format per level: | File/Location | Description | AC Reference | Suggested Fix |."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "html-diff-compare",
+  "type": "tool",
+  "name": "HTML Diff Compare",
+  "description": "Line-level diff between two text/HTML blobs (e.g. existing template vs. newly developed version). Each diff block is classified as 'content' (variables/wording — must fix, per the 100% accuracy review rule) or 'format' (whitespace/indentation only — can be ignored).",
+  "inputSchema": {
+    "contentA": "string (required) — 'before' text (e.g. current file on disk)",
+    "contentB": "string (required) — 'after' text (e.g. newly generated content)"
+  },
+  "outputSchema": {
+    "identical": "boolean — true when there are no diff blocks",
+    "diffBlocks": "array — { type: 'content'|'format', lineRange: [start,end], before, after }"
+  }
+}

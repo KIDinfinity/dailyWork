@@ -1,0 +1,49 @@
+{
+  "providers": [
+    {
+      "name": "my-provider",
+      "type": "openai",
+      "label": "My Provider",
+      "baseUrl": "https://ai-ctc-eas-npd-op-foundry-01.openai.azure.com/openai/v1",
+      "apiKey": "REPLACE_WITH_YOUR_AZURE_API_KEY"
+    }
+  ],
+  "models": [
+    {
+      "id": "Kimi-K2.6",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:40:54.983Z"
+    },
+    {
+      "id": "Kimi-K2.7-Code",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:40:57.862Z"
+    },
+    {
+      "id": "Kimi-K3.1-Pro",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:00.263Z"
+    },
+    {
+      "id": "DeepSeek-V4-Pro",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:02.859Z"
+    },
+    {
+      "id": "DeepSeek-V4-Flash-0731",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:05.582Z"
+    },
+    {
+      "id": "DeepSeek-V4.1-Flash-1017",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:07.681Z"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "story-agent",
+  "type": "agent",
+  "name": "Story Agent",
+  "description": "Story design and review agent. Supports two workflows: (1) Story Design — fetch Jira ticket, analyze requirements, and design implementation approach referencing selected codebases; (2) Story Review — fetch Jira ticket, scan codebases for changes, and review code against acceptance criteria with P0/P1/P2/P3 findings.",
+  "availableWorkflows": ["story-design", "story-review"],
+  "availableSkills": [
+    "jira-intake",
+    "requirement-analysis",
+    "codebase-design",
+    "code-review-findings",
+    "output-writer"
+  ],
+  "availableTools": [
+    "jira-fetch",
+    "git-multi-repo-status",
+    "fs-list-dir",
+    "fs-read-file",
+    "fs-write-file"
+  ],
+  "allowedModels": ["DeepSeek-V4-Pro", "Kimi-K3.1-Pro", "Kimi-K2.7-Code"],
+  "defaultModel": "DeepSeek-V4-Pro",
+  "inputFields": [
+    {
+      "name": "jiraNo",
+      "label": "Jira Ticket",
+      "type": "string",
+      "required": true,
+      "description": "Jira ticket key, e.g. NBID-4013. The agent will fetch all ticket details including comments and linked tickets."
+    },
+    {
+      "name": "workflow",
+      "label": "Workflow",
+      "type": "select",
+      "required": true,
+      "options": ["design", "review"],
+      "description": "Choose the workflow: 'design' for requirement analysis and implementation design, 'review' for code review against acceptance criteria."
+    },
+    {
+      "name": "repos",
+      "label": "Code Repositories",
+      "type": "select",
+      "required": false,
+      "multiple": true,
+      "dynamicOptions": true,
+      "options": [],
+      "description": "Select one or more code repositories to reference. These are projects under /Users/226838/Documents/company/. Default branch is 'presit' except for email-template which uses 'master'."
+    },
+    {
+      "name": "context",
+      "label": "Additional Context",
+      "type": "textarea",
+      "required": false,
+      "description": "Optional global context for this story design/review. Use this to provide extra background, constraints, or specific areas to focus on."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "repo-sync",
+  "type": "skill",
+  "name": "Repo Sync",
+  "description": "Step 0 of both email/attachment workflows: sync the email-template repo to a working branch before any file edits. If `branch` is passed and already exists, reuse it directly (supports one branch covering multiple templateCode changes in a single commit). Otherwise checkout master, pull latest, then create/checkout `feature|hotfix/{jiraNo}_{author}_{shortMsg}`.",
+  "tools": ["git-sync-branch"]
+}

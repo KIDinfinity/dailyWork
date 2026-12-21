@@ -1,0 +1,14 @@
+{
+  "id": "fs-copy-template",
+  "type": "tool",
+  "name": "FS Copy Template",
+  "description": "Copy a baseTemplate file's content to a new destination path (used when developing a new email/attachment template from a similar existing one). Throws if the source file does not exist.",
+  "inputSchema": {
+    "srcPath": "string (required) — absolute path of the baseTemplate file",
+    "destPath": "string (required) — absolute path of the new templateCode file"
+  },
+  "outputSchema": {
+    "written": "boolean",
+    "path": "string — the destination path written to"
+  }
+}

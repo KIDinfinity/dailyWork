@@ -1,0 +1,18 @@
+{
+  "id": "order-inquiry",
+  "type": "workflow",
+  "name": "Order Inquiry",
+  "description": "Handle order inquiry workflow",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "customer-support",
+      "description": "Query order and user info"
+    },
+    {
+      "id": "step2",
+      "skillId": "customer-support",
+      "description": "Send confirmation email"
+    }
+  ]
+}

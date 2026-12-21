@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CGX-3492 - Contract Documentation</title>
+  <link rel="stylesheet" href="galaxy-base.css">
+  <style>
+    .cd-page { display: flex; flex-direction: column; gap: 18px; }
+    .cd-task-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .cd-task-title { display: flex; align-items: center; gap: 10px; }
+    .cd-task-title h1 { margin: 0; font-size: 23px; }
+    .cd-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; color: var(--g-text-label); font-size: var(--g-fs-sm); }
+    .cd-workflow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .cd-flow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .cd-doc-block { padding: 18px 0 22px; border-bottom: 1px solid var(--g-field-border); }
+    .cd-doc-block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cd-doc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .cd-doc-label { font-weight: 700; }
+    .cd-required { color: var(--g-primary-solid); margin-left: 3px; }
+    .cd-required-error { color: var(--g-error-text); font-weight: 400; margin-left: 8px; }
+    .cd-files { display: flex; flex-wrap: wrap; gap: 16px; min-height: 64px; }
+    .cd-file { display: flex; width: min(520px, 100%); align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #f8f9f9; }
+    .cd-file__icon { flex: 0 0 30px; width: 30px; height: 36px; border-radius: 4px; border: 1px solid #d9d9d9; display: grid; place-items: center; color: var(--g-error-text); font-size: 11px; font-weight: 700; background: #fff; }
+    .cd-file__info { flex: 1; min-width: 0; }
+    .cd-file__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .cd-file__meta { margin-top: 3px; font-size: 11px; color: var(--g-text-label); }
+    .cd-file__size { color: var(--g-text-label); font-size: 11px; }
+    .cd-new-file { margin-top: 12px; padding: 9px 12px; border: 1px dashed var(--g-primary-solid); border-radius: 8px; background: var(--g-primary-bg); }
+    .cd-missing { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 12px; border: 1px dashed #ffa39e; border-radius: 8px; background: #fff7f5; color: var(--g-error-text); }
+    .cd-help { margin-top: 8px; color: var(--g-text-label); font-size: var(--g-fs-sm); }
+    .cd-submit-error { margin-top: 12px; }
+    .cd-upload-zone { min-height: 150px; display: grid; place-items: center; border: 1px dashed var(--g-primary-solid); border-radius: 8px; background: var(--g-primary-bg); text-align: center; color: var(--g-orange-text); padding: 20px; }
+    .cd-upload-zone strong { display: block; margin-top: 8px; }
+    .cd-queue { margin-top: 14px; }
+    @media (max-width: 800px) {
+      .cd-task-head, .cd-workflow, .cd-doc-head { align-items: stretch; flex-direction: column; }
+      .cd-flow-grid { grid-template-columns: 1fr; }
+      .cd-file { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<a class="g-skip" href="#main">Skip to content</a>
+<div class="g-shell">
+  <aside class="g-sider" aria-label="Sidebar">
+    <div class="g-sider__logo"><span class="g-logo" aria-label="Galaxy logo placeholder"><span>Galaxy</span></span></div>
+    <nav aria-label="Main">
+      <ul class="g-menu">
+        <li><a class="g-menu__tile" href="#"><span class="g-icon g-icon--home" aria-hidden="true"></span><span class="g-menu__label">Home</span></a></li>
+        <li><a class="g-menu__tile" href="#" aria-current="page"><span class="g-icon g-icon--table" aria-hidden="true"></span><span class="g-menu__label">Projects</span></a></li>
+        <li><a class="g-menu__tile" href="#"><span class="g-icon g-icon--book" aria-hidden="true"></span><span class="g-menu__label">My Zone</span></a></li>
+        <li><a class="g-menu__tile" href="#"><span class="g-icon g-icon--group" aria-hidden="true"></span><span class="g-menu__label">Team</span></a></li>
+        <li><a class="g-menu__tile" href="#"><span class="g-icon g-icon--table" aria-hidden="true"></span><span class="g-menu__label">Report Center</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="g-main">
+    <header class="g-header">
+      <div class="g-header__left">
+        <button class="g-btn g-btn--text g-btn--icon g-sider-toggle" type="button" data-g-sider-toggle aria-label="Toggle sidebar labels"><span class="g-icon g-icon--panel" aria-hidden="true"></span></button>
+        <span class="g-tag g-tag--env">UAT</span>
+      </div>
+      <div class="g-header__right">
+        <div class="g-input-affix g-header__search"><span class="g-icon g-icon--search" aria-hidden="true"></span><input class="g-input" type="search" placeholder="Search" aria-label="Global search"></div>
+        <span class="g-avatar" aria-hidden="true">U</span><span class="g-user g-user__name">Vincent G</span>
+      </div>
+    </header>
+
+    <main class="g-content cd-page" id="main" tabindex="-1">
+      <section class="g-section">
+        <div class="cd-task-head">
+          <div>
+            <div class="cd-task-title">
+              <button class="g-btn g-btn--text g-btn--icon" type="button" aria-label="Back"><span class="g-icon g-icon--left" aria-hidden="true"></span></button>
+              <h1 id="page-title">Contract Application</h1>
+              <span class="g-tag g-tag--pending" id="flow-status">Draft</span>
+            </div>
+            <div class="cd-meta">
+              <span>Contract No: CT-2026-042 [sample]</span>
+              <span>Applicant: Sample User</span>
+              <span>Current step: Contract Application</span>
+              <span>Jira: CGX-3492</span>
+            </div>
+          </div>
+          <div class="g-flex g-gap-8">
+            <button class="g-btn g-btn--ghost" type="button" data-g-toast="Saved locally in the prototype only." data-g-toast-type="info">Save</button>
+            <button class="g-btn g-btn--primary" type="button" id="submit-task">Submit</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="g-section">
+        <div class="g-collapse">
+          <button class="g-collapse__header" type="button" aria-expanded="true" aria-controls="documentation-panel">
+            <span class="g-collapse__title"><span class="g-title" id="documentation-title">Documentation</span></span>
+            <span class="g-collapse__chevron"><span class="g-icon g-icon--down" aria-hidden="true"></span></span>
+          </button>
+          <div class="g-collapse__content" id="documentation-panel" aria-labelledby="documentation-title">
+            <div class="cd-workflow">
+              <div class="g-state-bar" role="group" aria-label="Prototype flow switcher (design review only)">
+                <span class="g-muted">Workflow:</span>
+                <div class="g-radio-group">
+                  <label class="g-radio-btn"><input type="radio" name="flow" value="nonpurchase" checked>Non-purchase Contract</label>
+                  <label class="g-radio-btn"><input type="radio" name="flow" value="bumsa">BU MSA</label>
+                  <label class="g-radio-btn"><input type="radio" name="flow" value="open">Open Contract</label>
+                </div>
+              </div>
+              <div class="g-state-bar" role="group" aria-label="Prototype state switcher (design review only)">
+                <span class="g-muted">State:</span>
+                <div class="g-radio-group">
+                  <label class="g-radio-btn"><input type="radio" name="doc-state" value="normal" checked>Documents present</label>
+                  <label class="g-radio-btn"><input type="radio" name="doc-state" value="missing">Missing required</label>
+                  <label class="g-radio-btn"><input type="radio" name="doc-state" value="readonly">Read-only</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="g-note">
+              CGX-3492 adds <strong>Legal and Other Review/Supporting Document</strong> as a required item to all three workflows. Existing Purchase Contract behaviour is the source pattern.
+            </div>
+
+            <div id="normal-documents">
+              <div class="cd-doc-block">
+                <div class="cd-doc-head">
+                  <div><span class="cd-doc-label">Clean Contract Files</span><span class="cd-required" aria-label="required">*</span></div>
+                  <button class="g-btn g-btn--ghost" type="button" data-upload="Clean Contract Files" data-g-open="#upload-modal"><span class="g-icon g-icon--upload" aria-hidden="true"></span>Upload Documents</button>
+                </div>
+                <div class="cd-files" id="clean-files">
+                  <div class="cd-file">
+                    <span class="cd-file__icon" aria-hidden="true">PDF</span>
+                    <div class="cd-file__info"><div class="cd-file__name">Clean_Contract_v4.pdf</div><div class="cd-file__meta">2026/12/10 09:32 [sample]</div></div>
+                    <span class="cd-file__size">2.4 MB</span>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Download Clean Contract"><span class="g-icon g-icon--download" aria-hidden="true"></span></button>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Remove Clean Contract" data-remove-file><span class="g-icon g-icon--close" aria-hidden="true"></span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cd-doc-block" id="conditional-contract-file">
+                <div class="cd-doc-head">
+                  <div><span class="cd-doc-label" id="contract-file-label">Sealed Contract Files</span><span class="cd-required" aria-label="required" id="contract-required">*</span></div>
+                  <button class="g-btn g-btn--ghost" type="button" data-upload="Contract File" data-g-open="#upload-modal"><span class="g-icon g-icon--upload" aria-hidden="true"></span>Upload Documents</button>
+                </div>
+                <div class="cd-files">
+                  <div class="cd-file">
+                    <span class="cd-file__icon" aria-hidden="true">PDF</span>
+                    <div class="cd-file__info"><div class="cd-file__name">Signed_Contract.pdf</div><div class="cd-file__meta">2026/12/11 11:08 [sample]</div></div>
+                    <span class="cd-file__size">3.1 MB</span>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Download Contract File"><span class="g-icon g-icon--download" aria-hidden="true"></span></button>
+                  </div>
+                </div>
+                <div class="cd-help" id="contract-help">Availability and editability continue to follow the existing process step.</div>
+              </div>
+
+              <div class="cd-doc-block" id="legal-document-block">
+                <div class="cd-doc-head">
+                  <div>
+                    <span class="cd-doc-label">Legal and Other Review/Supporting Document</span>
+                    <span class="cd-required" aria-label="required">*</span>
+                    <span class="cd-required-error" id="legal-error" hidden>This document is required.</span>
+                  </div>
+                  <button class="g-btn g-btn--ghost" type="button" data-upload="Legal and Other Review/Supporting Document" data-g-open="#upload-modal" id="legal-upload"><span class="g-icon g-icon--upload" aria-hidden="true"></span>Upload Documents</button>
+                </div>
+                <div class="cd-files" id="legal-files">
+                  <div class="cd-file">
+                    <span class="cd-file__icon" aria-hidden="true">PDF</span>
+                    <div class="cd-file__info"><div class="cd-file__name">Legal_Review_Completed.pdf</div><div class="cd-file__meta">2026/12/12 15:20 [sample]</div></div>
+                    <span class="cd-file__size">1.8 MB</span>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Download Legal Review Document"><span class="g-icon g-icon--download" aria-hidden="true"></span></button>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Remove Legal Review Document" data-remove-file><span class="g-icon g-icon--close" aria-hidden="true"></span></button>
+                  </div>
+                  <div class="cd-file">
+                    <span class="cd-file__icon" aria-hidden="true">DOC</span>
+                    <div class="cd-file__info"><div class="cd-file__name">Other_Supporting_Review.docx</div><div class="cd-file__meta">2026/12/12 15:24 [sample]</div></div>
+                    <span class="cd-file__size">620 KB</span>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Download Supporting Review Document"><span class="g-icon g-icon--download" aria-hidden="true"></span></button>
+                    <button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" aria-label="Remove Supporting Review Document" data-remove-file><span class="g-icon g-icon--close" aria-hidden="true"></span></button>
+                  </div>
+                </div>
+                <div class="cd-help">At least one file is required before Submit. Multiple files are allowed.</div>
+                <div class="cd-missing" id="legal-missing" hidden>
+                  <span>No Legal and Other Review/Supporting Document uploaded.</span>
+                  <button class="g-btn g-btn--ghost" type="button" data-upload="Legal and Other Review/Supporting Document" data-g-open="#upload-modal"><span class="g-icon g-icon--upload" aria-hidden="true"></span>Upload now</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cd-submit-error" id="submit-error" hidden role="alert">
+              <div class="g-tag g-tag--error">Submit blocked</div>
+              <p>Please upload Legal and Other Review/Supporting Document before submitting this contract.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="g-overlay" id="upload-modal" hidden data-mask-closable="false">
+  <div class="g-modal" role="dialog" aria-modal="true" aria-labelledby="upload-title" style="--g-modal-w:800px">
+    <div class="g-modal__header"><h2 class="g-modal__title" id="upload-title">Upload Documents</h2></div>
+    <button class="g-btn g-btn--text g-btn--icon g-modal__close" type="button" data-g-close aria-label="Close"><span class="g-icon g-icon--close" aria-hidden="true"></span></button>
+    <div class="g-modal__body">
+      <div class="g-note">Uploading to <strong id="upload-category">Legal and Other Review/Supporting Document</strong>. This prototype stages a local sample file only.</div>
+      <div class="cd-upload-zone">
+        <div><span class="g-icon g-icon--upload" aria-hidden="true"></span><strong>Click or drag files to this area to upload [dictionary]</strong><span class="g-muted">File type, count and size limits are [TBD-backend].</span></div>
+      </div>
+      <div class="cd-queue"><strong>Selected files</strong><div class="cd-new-file">Legal_Review_Addendum.pdf · 480 KB [sample]</div></div>
+    </div>
+    <div class="g-modal__footer">
+      <button class="g-btn g-btn--ghost g-btn--confirm" type="button" data-g-close>Cancel</button>
+      <button class="g-btn g-btn--primary g-btn--confirm" type="button" id="confirm-upload">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="galaxy-base.js"></script>
+<script>
+(function () {
+  "use strict";
+  var modal = document.getElementById("upload-modal");
+  var state = "normal";
+  var flow = "nonpurchase";
+  var hasLegal = true;
+  var uploadTarget = "Legal and Other Review/Supporting Document";
+
+  function setState(next) {
+    state = next;
+    hasLegal = next !== "missing";
+    var readonly = next === "readonly";
+    document.getElementById("legal-files").hidden = !hasLegal;
+    document.getElementById("legal-missing").hidden = hasLegal;
+    document.getElementById("legal-error").hidden = true;
+    document.getElementById("submit-error").hidden = true;
+    document.querySelectorAll("[data-upload], [data-remove-file]").forEach(function (button) { button.disabled = readonly; });
+    document.getElementById("submit-task").disabled = readonly;
+    document.getElementById("flow-status").textContent = readonly ? "Read-only" : "Draft";
+  }
+
+  function setFlow(next) {
+    flow = next;
+    var cleanLabel = document.querySelector("#clean-files").closest(".cd-doc-block").querySelector(".cd-doc-label");
+    var contractBlock = document.getElementById("conditional-contract-file");
+    var contractLabel = document.getElementById("contract-file-label");
+    var contractHelp = document.getElementById("contract-help");
+    if (flow === "nonpurchase") {
+      cleanLabel.textContent = "Clean Contract Files";
+      contractBlock.hidden = false;
+      contractLabel.textContent = "Sealed Contract Files";
+      contractHelp.textContent = "Availability and editability continue to follow the existing Non-purchase step.";
+    } else {
+      cleanLabel.textContent = "Customer Confirmation";
+      contractBlock.hidden = false;
+      contractLabel.textContent = "Contract File";
+      contractHelp.textContent = flow === "bumsa" ? "Existing BU MSA documentation item; unchanged by CGX-3492." : "Existing Open Contract documentation item; unchanged by CGX-3492.";
+    }
+  }
+
+  document.querySelectorAll('input[name="doc-state"]').forEach(function (radio) {
+    radio.addEventListener("change", function () { if (radio.checked) setState(radio.value); });
+  });
+  document.querySelectorAll('input[name="flow"]').forEach(function (radio) {
+    radio.addEventListener("change", function () { if (radio.checked) setFlow(radio.value); });
+  });
+
+  document.addEventListener("click", function (event) {
+    var upload = event.target.closest("[data-upload]");
+    if (upload) {
+      uploadTarget = upload.getAttribute("data-upload");
+      document.getElementById("upload-category").textContent = uploadTarget;
+    }
+    var remove = event.target.closest("[data-remove-file]");
+    if (remove && window.confirm("Remove this document from the prototype?")) {
+      var file = remove.closest(".cd-file");
+      file.remove();
+      if (!document.querySelector("#legal-files .cd-file")) {
+        hasLegal = false;
+        setState("missing");
+        document.querySelector('input[name="doc-state"][value="missing"]').checked = true;
+      }
+    }
+  });
+
+  document.getElementById("confirm-upload").addEventListener("click", function () {
+    if (uploadTarget === "Legal and Other Review/Supporting Document") {
+      hasLegal = true;
+      var files = document.getElementById("legal-files");
+      files.insertAdjacentHTML("beforeend", '<div class="cd-file"><span class="cd-file__icon">PDF</span><div class="cd-file__info"><div class="cd-file__name">Legal_Review_Addendum.pdf</div><div class="cd-file__meta">Just now [sample]</div></div><span class="cd-file__size">480 KB</span><button class="g-btn g-btn--text g-btn--icon g-btn--sm" type="button" data-remove-file aria-label="Remove sample upload"><span class="g-icon g-icon--close" aria-hidden="true"></span></button></div>');
+      files.hidden = false;
+      document.getElementById("legal-missing").hidden = true;
+      document.getElementById("legal-error").hidden = true;
+      document.getElementById("submit-error").hidden = true;
+      document.querySelector('input[name="doc-state"][value="normal"]').checked = true;
+      state = "normal";
+    }
+    var closeButton = modal.querySelector("[data-g-close]");
+    if (closeButton) closeButton.click();
+    document.getElementById("legal-upload").focus();
+  });
+
+  document.getElementById("submit-task").addEventListener("click", function () {
+    if (!hasLegal) {
+      document.getElementById("legal-error").hidden = false;
+      document.getElementById("submit-error").hidden = false;
+      document.getElementById("legal-upload").focus();
+      return;
+    }
+    document.getElementById("submit-error").hidden = true;
+    window.Galaxy.toast("Validated locally. Nothing was submitted (prototype).", "success");
+  });
+
+  setFlow(flow);
+  setState(state);
+}());
+</script>
+</body>
+</html>

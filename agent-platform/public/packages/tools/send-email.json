@@ -1,0 +1,14 @@
+{
+  "id": "send-email",
+  "type": "tool",
+  "name": "Send Email",
+  "description": "Send an email notification",
+  "inputSchema": {
+    "to": "string",
+    "subject": "string",
+    "body": "string"
+  },
+  "outputSchema": {
+    "sent": "boolean"
+  }
+}

@@ -1,0 +1,18 @@
+.app-layout {
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.app-content {
+  height: 100%;
+  overflow: hidden;
+}
+
+.theme-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}

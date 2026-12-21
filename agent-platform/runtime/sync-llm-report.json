@@ -1,0 +1,41 @@
+{
+  "syncedAt": "2026-12-04T02:41:09.354Z",
+  "results": [
+    {
+      "id": "Kimi-K2.6",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:40:54.983Z"
+    },
+    {
+      "id": "Kimi-K2.7-Code",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:40:57.862Z"
+    },
+    {
+      "id": "Kimi-K3.1-Pro",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:00.263Z"
+    },
+    {
+      "id": "DeepSeek-V4-Pro",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:02.859Z"
+    },
+    {
+      "id": "DeepSeek-V4-Flash-0731",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:05.582Z"
+    },
+    {
+      "id": "DeepSeek-V4.1-Flash-1017",
+      "provider": "my-provider",
+      "verified": true,
+      "lastTestedAt": "2026-12-04T02:41:07.681Z"
+    }
+  ]
+}

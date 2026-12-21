@@ -1,0 +1,13 @@
+{
+  "id": "query-order",
+  "type": "tool",
+  "name": "Query Order",
+  "description": "Retrieve order information",
+  "inputSchema": {
+    "orderId": "string"
+  },
+  "outputSchema": {
+    "ownerId": "string",
+    "status": "string"
+  }
+}

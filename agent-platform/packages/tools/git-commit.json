@@ -1,0 +1,13 @@
+{
+  "id": "git-commit",
+  "type": "tool",
+  "name": "Git Commit",
+  "description": "Stage all changes and commit them on the currently checked-out branch of the email-template repo. Does not push.",
+  "inputSchema": {
+    "message": "string (required) — commit message"
+  },
+  "outputSchema": {
+    "committed": "boolean — false when there was nothing to commit",
+    "sha": "string|null — commit SHA, or null if nothing was committed"
+  }
+}

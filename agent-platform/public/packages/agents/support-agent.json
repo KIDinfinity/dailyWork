@@ -1,0 +1,11 @@
+{
+  "id": "support-agent",
+  "type": "agent",
+  "name": "Support Agent",
+  "description": "Customer support planning agent",
+  "availableTools": ["query-order", "query-user", "send-email"],
+  "availableSkills": ["customer-support"],
+  "availableWorkflows": ["order-inquiry"],
+  "allowedModels": ["Kimi-K2.6", "Kimi-K2.7-Code", "Kimi-K3.1-Pro", "DeepSeek-V4-Pro", "DeepSeek-V4-Flash-0731", "DeepSeek-V4.1-Flash-1017"],
+  "defaultModel": "DeepSeek-V4-Pro"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "attachment-template-dev",
+  "type": "skill",
+  "name": "Attachment Template Dev",
+  "description": "Develop the attachment (PDF/React) template at attachmentRootPath. Splits the existing attachment tree into header/footer/content blocks, reads templateBasePath's templateCode -> baseTemplate mapping to find the closest base, decides per content block whether to reuse an existing component version or create a new one (e.g. CompanyInformation/V4 -> V6), writes the new/changed files, updates App.jsx imports for any new versions, and scaffolds a new templateRender/render{REGION}AttachmentV{n} file when no existing base template matches at all. NOTE: attachment-structure-split, template-base-map-read/write, component-version-resolver, jsx-import-updater and template-render-scaffold tools are still pending implementation (tracked in email_agent_design.md step 3) — this skill definition is forward-looking until those land.",
+  "tools": [
+    "attachment-structure-split",
+    "template-base-map-read",
+    "template-base-map-write",
+    "component-version-resolver",
+    "fs-write-file",
+    "jsx-import-updater",
+    "template-render-scaffold"
+  ]
+}
