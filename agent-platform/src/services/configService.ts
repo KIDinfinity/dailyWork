@@ -15,7 +15,22 @@ export async function loadAppConfig(): Promise<AppConfig> {
   }
   const yamlText = await response.text();
   const raw = yaml.load(yamlText) as AppConfig;
-  return resolveEnvPlaceholders(raw) as AppConfig;
+  // Inject secrets from VITE_ env vars into llm providers
+  if (raw.llm) {
+    const apiKey = (import.meta.env as Record<string, string>).VITE_AZURE_API_KEY;
+    const githubPat = (import.meta.env as Record<string, string>).VITE_GITHUB_PAT;
+    raw.llm.providers = raw.llm.providers.map((p) => {
+      const patched = { ...p };
+      if (apiKey && (!p.apiKey || p.apiKey.startsWith('$'))) {
+        patched.apiKey = apiKey;
+      }
+      if (githubPat && (!p.token || p.token.startsWith('$'))) {
+        patched.token = githubPat;
+      }
+      return patched;
+    });
+  }
+  return raw;
 }
 
 /**
@@ -54,27 +69,25 @@ export async function getWorkingDirectory(): Promise<string> {
 }
 
 /**
- * Resolve ${ENV_VAR} placeholders in config values using Vite environment variables.
- * Only VITE_ prefixed variables are exposed by Vite to the client.
+ * Inject secrets from Vite environment variables into provider configs.
+ * apiKey and token are stored in .env (VITE_ prefixed) and never committed.
  */
-function resolveEnvPlaceholders(obj: unknown): unknown {
-  if (typeof obj === 'string') {
-    return obj.replace(/\$\{(\w+)\}/g, (_, name: string) => {
-      const viteKey = `VITE_${name}`;
-      return (import.meta.env as Record<string, string>)[viteKey] ?? `\${${name}}`;
-    });
-  }
-  if (Array.isArray(obj)) {
-    return obj.map(resolveEnvPlaceholders);
-  }
-  if (obj && typeof obj === 'object') {
-    const resolved: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(obj)) {
-      resolved[key] = resolveEnvPlaceholders(value);
-    }
-    return resolved;
-  }
-  return obj;
+function injectSecrets(config: ModelConfig): ModelConfig {
+  const apiKey = (import.meta.env as Record<string, string>).VITE_AZURE_API_KEY;
+  const githubPat = (import.meta.env as Record<string, string>).VITE_GITHUB_PAT;
+  return {
+    ...config,
+    providers: config.providers.map((p) => {
+      const patched = { ...p };
+      if (apiKey && (!p.apiKey || p.apiKey.startsWith('$'))) {
+        patched.apiKey = apiKey;
+      }
+      if (githubPat && (!p.token || p.token.startsWith('$'))) {
+        patched.token = githubPat;
+      }
+      return patched;
+    }),
+  };
 }
 
 /**
@@ -89,7 +102,7 @@ export async function loadModelConfig(): Promise<ModelConfig> {
     throw new Error(`Failed to load model config: ${response.statusText}`);
   }
   const raw = await response.json();
-  cachedModelConfig = resolveEnvPlaceholders(raw) as ModelConfig;
+  cachedModelConfig = injectSecrets(raw as ModelConfig);
   return cachedModelConfig!;
 }
 

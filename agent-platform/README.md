@@ -20,8 +20,30 @@ Two provider types are supported:
 
 - `openai` — any OpenAI-compatible REST endpoint (`baseUrl` + `apiKey`). Currently `my-provider`.
 - `copilot` — GitHub Copilot. Set `token` to a GitHub personal access token with Copilot access;
-  the app exchanges it for a short-lived Copilot bearer token at request time. Fill in the
-  `github-copilot` provider's `token` field (replacing `REPLACE_WITH_YOUR_GITHUB_PAT`) to enable it.
+  the app exchanges it for a short-lived Copilot bearer token at request time.
+
+### API Key Configuration
+
+**API keys are stored in `.env` and never committed to git.** Copy `.env.example` to `.env` and fill in your real keys:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env`:
+
+```env
+# Azure OpenAI API key (required)
+VITE_AZURE_API_KEY=your-real-api-key-here
+AZURE_API_KEY=your-real-api-key-here
+
+# GitHub Personal Access Token for Copilot models (optional)
+# VITE_GITHUB_PAT=your-github-pat-here
+# GITHUB_PAT=your-github-pat-here
+```
+
+- `VITE_` prefixed variables are exposed to the browser (Vite dev server)
+- Non-prefixed variables are used by Node scripts (`sync-llm-config.mjs`)
 
 ### Syncing & testing models
 
