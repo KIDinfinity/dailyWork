@@ -5,13 +5,13 @@
       "type": "openai",
       "label": "My Provider",
       "baseUrl": "https://ai-ctc-eas-npd-op-foundry-01.openai.azure.com/openai/v1",
-      "apiKey": "REPLACE_WITH_YOUR_AZURE_API_KEY"
+      "apiKey": "${AZURE_API_KEY}"
     },
     {
       "name": "github-copilot",
       "type": "copilot",
       "label": "GitHub Copilot",
-      "token": "REPLACE_WITH_YOUR_GITHUB_PAT"
+      "token": "${GITHUB_PAT}"
     }
   ],
   "models": [

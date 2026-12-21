@@ -14,7 +14,8 @@ export async function loadAppConfig(): Promise<AppConfig> {
     throw new Error(`Failed to load config: ${response.statusText}`);
   }
   const yamlText = await response.text();
-  return yaml.load(yamlText) as AppConfig;
+  const raw = yaml.load(yamlText) as AppConfig;
+  return resolveEnvPlaceholders(raw) as AppConfig;
 }
 
 /**
@@ -53,6 +54,30 @@ export async function getWorkingDirectory(): Promise<string> {
 }
 
 /**
+ * Resolve ${ENV_VAR} placeholders in config values using Vite environment variables.
+ * Only VITE_ prefixed variables are exposed by Vite to the client.
+ */
+function resolveEnvPlaceholders(obj: unknown): unknown {
+  if (typeof obj === 'string') {
+    return obj.replace(/\$\{(\w+)\}/g, (_, name: string) => {
+      const viteKey = `VITE_${name}`;
+      return (import.meta.env as Record<string, string>)[viteKey] ?? `\${${name}}`;
+    });
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(resolveEnvPlaceholders);
+  }
+  if (obj && typeof obj === 'object') {
+    const resolved: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+      resolved[key] = resolveEnvPlaceholders(value);
+    }
+    return resolved;
+  }
+  return obj;
+}
+
+/**
  * Load the model configuration from model-config.json.
  * This defines all available models and providers.
  */
@@ -63,7 +88,8 @@ export async function loadModelConfig(): Promise<ModelConfig> {
   if (!response.ok) {
     throw new Error(`Failed to load model config: ${response.statusText}`);
   }
-  cachedModelConfig = await response.json();
+  const raw = await response.json();
+  cachedModelConfig = resolveEnvPlaceholders(raw) as ModelConfig;
   return cachedModelConfig!;
 }
 
