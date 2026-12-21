@@ -28,6 +28,23 @@ const APP_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(APP_ROOT, '..');
 const SOURCE_CONFIG_PATH = path.join(REPO_ROOT, 'llmConfig.json');
 
+// Load .env file into process.env (no external dependencies needed)
+try {
+  const envPath = path.join(APP_ROOT, '.env');
+  const envContent = readFileSync(envPath, 'utf8');
+  for (const line of envContent.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    const value = trimmed.slice(eqIdx + 1).trim();
+    if (!process.env[key]) {
+      process.env[key] = value;
+    }
+  }
+} catch { /* .env file is optional */ }
+
 const COPILOT_TOKEN_URL = 'https://api.github.com/copilot_internal/v2/token';
 const COPILOT_EDITOR_VERSION = 'vscode/1.95.0';
 const COPILOT_INTEGRATION_ID = 'vscode-chat';
