@@ -17,7 +17,7 @@
     {
       "id": "step3",
       "skillId": "code-review-findings",
-      "description": "Scan the selected repos for uncommitted changes (via git-multi-repo-status), then review the diffs against the AC. Produce findings categorized as P0 (blocker), P1 (major), P2 (minor), P3 (suggestion)."
+      "description": "Scan the selected repos for commits already merged to the target branch (e.g. presit). Review ONLY merged commits against the AC — do NOT review uncommitted working-tree changes or unstaged files. Produce findings categorized as P0 (blocker), P1 (major), P2 (minor), P3 (suggestion)."
     },
     {
       "id": "step4",
