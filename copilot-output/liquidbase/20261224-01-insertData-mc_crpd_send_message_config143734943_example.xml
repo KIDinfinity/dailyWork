@@ -1,0 +1,20 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+  <changeSet id="ZZZ20261224063734" author="MDLHK-3692" context="HK">
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = '0331ec5c-a991-4be7-94c2-a1c2c432c0b7'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="region" value="kh"/>
+      <column name="code_type" value="fullNameMerge"/>
+      <column name="default_value" value="{&quot;default&quot;:&quot;NOT_MERGE_WITH_TITLE&quot;}"/>
+      <column name="id" value="0331ec5c-a991-4be7-94c2-a1c2c432c0b7"/>
+      <column name="creator" value="MDLHK-3692"/>
+      <column name="is_deleted" value="0"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24"/>
+      <column name="gmt_create" value="2026-12-24"/>
+      <column name="trans_id" value="ZZZ20261224063734"/>
+    </insert>
+  </changeSet>
+</databaseChangeLog>

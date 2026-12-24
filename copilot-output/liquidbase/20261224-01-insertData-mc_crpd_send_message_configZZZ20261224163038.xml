@@ -1,0 +1,135 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+  <changeSet id="ZZZ20261224163038" author="MDLHK-3692" context="HK">
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = '1798a21b-3540-415f-a5c5-d899a93a4e0d'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="1798a21b-3540-415f-a5c5-d899a93a4e0d"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_CorpPH_Notice_Email"/>
+      <column name="subject" value="Welcome to FWD Omne – Your Account Is Ready for Registration 歡迎使用 FWD Omne — 開始進行 FWD Omne 帳戶註冊"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value=""/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:30:39"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224163038"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_CorpPH_Notice_Email"/>
+      <column name="sender" value="donotreply@fwd.com"/>
+    </insert>
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = '380bff9b-ca86-41bb-8fe4-4a91447dc55c'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="380bff9b-ca86-41bb-8fe4-4a91447dc55c"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_PI_Notice_Email"/>
+      <column name="subject" value="Welcome to FWD Omne – Your Account Is Ready for Registration"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value=""/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:30:39"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224163038"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_PI_Notice_Email"/>
+      <column name="sender" value="donotreply@fwd.com"/>
+    </insert>
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = 'ed64e5fc-28de-4aa0-b13e-c4a3d6cb0518'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="ed64e5fc-28de-4aa0-b13e-c4a3d6cb0518"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_PIBroker_Notice_Email"/>
+      <column name="subject" value="FWD Omne registration request &lt;policy no. ${policyNumber}&gt;"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value=""/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:30:39"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224163038"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_PIBroker_Notice_Email"/>
+      <column name="sender" value="donotreply@fwd.com"/>
+    </insert>
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = 'c7fb41e2-a9de-477e-879c-ff3c1eae5561'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="c7fb41e2-a9de-477e-879c-ff3c1eae5561"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_PP_Notice_Email"/>
+      <column name="subject" value="Welcome to FWD Omne – Your Account Is Ready for Registration"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value=""/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:30:39"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224163038"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_PP_Notice_Email"/>
+      <column name="sender" value="donotreply@fwd.com"/>
+    </insert>
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = 'a789fc9a-5162-4359-ad72-85a65144e3a0'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="a789fc9a-5162-4359-ad72-85a65144e3a0"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_PPBroker_Notice_Email"/>
+      <column name="subject" value="FWD Omne registration request &lt;trust participant ${trustParticipantName}&gt;"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value="fwd_private_pos@fwd.com"/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:30:39"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224163038"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_PPBroker_Notice_Email"/>
+      <column name="sender" value="fwd_private_pos@fwd.com"/>
+    </insert>
+  </changeSet>
+</databaseChangeLog>

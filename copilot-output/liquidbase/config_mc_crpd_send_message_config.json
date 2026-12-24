@@ -1,0 +1,33 @@
+{
+    "database": "venus_mc",
+    "table": "mc_crpd_send_message_config",
+    "db_host": "10.22.170.82",
+    "db_port": 3306,
+    "db_user": "venus_dev",
+    "db_password": "Venus_dev",
+    "author": "MDLHK-3692",
+    "context": "HK",
+    "output_dir": "/Users/226838/Documents/company/project_agent/dailyWork/copilot-output/liquidbase",
+    "dataSelect": [
+        {
+            "where": {"template_code": "OmneAccConfirmationEmail_CorpPH_Notice_Email"},
+            "updateField": {"subject": "Welcome to FWD Omne – Your Account Is Ready for Registration 歡迎使用 FWD Omne — 開始進行 FWD Omne 帳戶註冊"}
+        },
+        {
+            "where": {"template_code": "OmneAccConfirmationEmail_PI_Notice_Email"},
+            "updateField": {"subject": "Welcome to FWD Omne – Your Account Is Ready for Registration"}
+        },
+        {
+            "where": {"template_code": "OmneAccConfirmationEmail_PIBroker_Notice_Email"},
+            "updateField": {"subject": "FWD Omne registration request <policy no. ${policyNumber}>"}
+        },
+        {
+            "where": {"template_code": "OmneAccConfirmationEmail_PP_Notice_Email"},
+            "updateField": {"subject": "Welcome to FWD Omne – Your Account Is Ready for Registration"}
+        },
+        {
+            "where": {"template_code": "OmneAccConfirmationEmail_PPBroker_Notice_Email"},
+            "updateField": {"subject": "FWD Omne registration request <trust participant ${trustParticipantName}>"}
+        }
+    ]
+}

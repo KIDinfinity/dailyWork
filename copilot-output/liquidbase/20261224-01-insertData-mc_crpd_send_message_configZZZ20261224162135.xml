@@ -1,0 +1,31 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.6.xsd">
+  <changeSet id="ZZZ20261224162135" author="MDLHK-3692" context="HK">
+    <delete tableName="mc_crpd_send_message_config">
+      <where>id = '1798a21b-3540-415f-a5c5-d899a93a4e0d'</where>
+    </delete>
+    <insert tableName="mc_crpd_send_message_config">
+      <column name="id" value="1798a21b-3540-415f-a5c5-d899a93a4e0d"/>
+      <column name="interface_id" value="HK_POS_0001"/>
+      <column name="channel" value="email"/>
+      <column name="template_code" value="OmneAccConfirmationEmail_CorpPH_Notice_Email"/>
+      <column name="subject" value="test subject"/>
+      <column name="dest_list" value=""/>
+      <column name="cc_list" value=""/>
+      <column name="b_cc_list" value=""/>
+      <column name="content" value=""/>
+      <column name="rich_text_mode" value="1"/>
+      <column name="region_code" value="HK"/>
+      <column name="env" value=""/>
+      <column name="creator" value="MDLHK-1949"/>
+      <column name="gmt_create" value="2026-12-02 17:00:02"/>
+      <column name="modifier" value="MDLHK-3692"/>
+      <column name="gmt_modified" value="2026-12-24 16:21:35"/>
+      <column name="is_deleted" value="0"/>
+      <column name="trans_id" value="ZZZ20261224162135"/>
+      <column name="company_code" value=""/>
+      <column name="correspondence_code" value="OmneAccConfirmationEmail_CorpPH_Notice_Email"/>
+      <column name="sender" value="donotreply@fwd.com"/>
+    </insert>
+  </changeSet>
+</databaseChangeLog>
