@@ -128,6 +128,18 @@ export async function diffUncommitted(repoPath) {
 }
 
 /**
+ * Count commits on the current branch since it diverged from the base branch.
+ * Returns 0 if on the base branch itself or if no commits exist.
+ */
+export async function countBranchCommits(repoPath, baseBranch) {
+  const mb = await git(repoPath, ['merge-base', baseBranch, 'HEAD']);
+  if (!mb.ok) return 0;
+  const res = await git(repoPath, ['rev-list', '--count', `${mb.stdout}..HEAD`]);
+  if (!res.ok) return 0;
+  return parseInt(res.stdout, 10) || 0;
+}
+
+/**
  * Get the diff between the current branch and its merge-base with the base branch.
  * This shows what commits are unique to the current branch.
  */
@@ -144,5 +156,64 @@ export async function diffAgainstBase(repoPath, baseBranch) {
   return {
     diff: diffRes.ok ? diffRes.stdout : '',
     commits: logRes.ok ? logRes.stdout.split('\n').filter(Boolean) : [],
+  };
+}
+
+/**
+ * Search for commits containing a jiraNo in their message on the base branch,
+ * and return the combined diff of those commits.
+ * This is useful for story-review: even if the feature branch is already merged
+ * or doesn't exist locally, we can find the relevant commits on presit/master.
+ *
+ * Strategy:
+ * 1. Fetch latest from origin to ensure we have all remote commits
+ * 2. Search `git log origin/<baseBranch>` for commits whose message contains jiraNo
+ * 3. For each matching commit, get the list of changed files
+ * 4. Return the combined diff of all matching commits against their parents
+ */
+export async function searchCommitsByJira(repoPath, baseBranch, jiraNo) {
+  // Fetch latest to ensure we have all remote commits
+  await git(repoPath, ['fetch', 'origin', baseBranch]).catch(() => {});
+
+  // Search commits on the base branch containing the jiraNo
+  const logRes = await git(repoPath, [
+    'log', `origin/${baseBranch}`,
+    '--oneline', '--no-decorate',
+    '--grep', jiraNo,
+    '-i',  // case-insensitive
+    '-20', // max 20 commits
+  ]);
+
+  if (!logRes.ok || !logRes.stdout) {
+    return { diff: '', commits: [], changedFiles: [] };
+  }
+
+  const commits = logRes.stdout.split('\n').filter(Boolean);
+  if (commits.length === 0) {
+    return { diff: '', commits: [], changedFiles: [] };
+  }
+
+  // Get the SHAs from the log output (first word of each line)
+  const shas = commits.map((line) => line.split(' ')[0]);
+
+  // Get changed files for all matching commits
+  const changedFilesRes = await git(repoPath, [
+    'diff', '--name-only',
+    `${shas[shas.length - 1]}~1..${shas[0]}`,
+  ]);
+  const changedFiles = changedFilesRes.ok
+    ? changedFilesRes.stdout.split('\n').filter(Boolean)
+    : [];
+
+  // Get the combined diff
+  const diffRes = await git(repoPath, [
+    'diff',
+    `${shas[shas.length - 1]}~1..${shas[0]}`,
+  ]);
+
+  return {
+    diff: diffRes.ok ? diffRes.stdout : '',
+    commits,
+    changedFiles,
   };
 }

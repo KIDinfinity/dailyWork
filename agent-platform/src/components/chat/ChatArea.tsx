@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Typography, Spin, Tag, Tree } from 'antd';
+import { useEffect, useRef, useState } from 'react';
+import { Typography, Spin, Tag, Tree, Button, Space, Card } from 'antd';
 import {
   RobotOutlined,
   UserOutlined,
@@ -7,11 +7,13 @@ import {
   BranchesOutlined,
   ThunderboltOutlined,
   ToolOutlined,
+  CheckOutlined,
+  CloseOutlined,
 } from '@ant-design/icons';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useChatStore } from '../../store/chatStore';
-import type { CallTraceNode } from '../../types';
+import type { CallTraceNode, ChatMessage } from '../../types';
 import { theme } from '../../theme';
 import './ChatArea.css';
 
@@ -98,6 +100,13 @@ export default function ChatArea() {
                     <Text>{msg.content}</Text>
                   )}
                 </div>
+                {msg.confirmData && (
+                  <ConfirmPanel
+                    confirmData={msg.confirmData}
+                    messageId={msg.id}
+                    chatId={activeChat.id}
+                  />
+                )}
                 {msg.trace && <TraceVisualization trace={msg.trace} />}
               </div>
             </div>
@@ -115,6 +124,121 @@ export default function ChatArea() {
           <div ref={messagesEndRef} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** Confirmation panel rendered when a workflow step needs user approval */
+function ConfirmPanel({
+  confirmData,
+  messageId,
+  chatId,
+}: {
+  confirmData: NonNullable<ChatMessage['confirmData']>;
+  messageId: string;
+  chatId: string;
+}) {
+  const [confirmed, setConfirmed] = useState<boolean | null>(null);
+  const [expandedPreviews, setExpandedPreviews] = useState<Record<string, boolean>>({});
+
+  const handleConfirm = () => {
+    setConfirmed(true);
+    confirmData._resolve?.(true);
+    // Clear confirmData from the message
+    useChatStore.setState((state) => ({
+      chats: state.chats.map((c) => {
+        if (c.id !== chatId) return c;
+        return {
+          ...c,
+          messages: c.messages.map((m) =>
+            m.id === messageId ? { ...m, confirmData: undefined } : m
+          ),
+        };
+      }),
+    }));
+  };
+
+  const handleCancel = () => {
+    setConfirmed(false);
+    confirmData._resolve?.(false);
+    // Clear confirmData from the message
+    useChatStore.setState((state) => ({
+      chats: state.chats.map((c) => {
+        if (c.id !== chatId) return c;
+        return {
+          ...c,
+          messages: c.messages.map((m) =>
+            m.id === messageId ? { ...m, confirmData: undefined } : m
+          ),
+        };
+      }),
+    }));
+  };
+
+  const togglePreview = (templateCode: string) => {
+    setExpandedPreviews((prev) => ({
+      ...prev,
+      [templateCode]: !prev[templateCode],
+    }));
+  };
+
+  if (confirmed !== null) {
+    return (
+      <div style={{ marginTop: 12 }}>
+        <Tag color={confirmed ? 'green' : 'red'}>
+          {confirmed ? '✅ 已确认' : '❌ 已取消'}
+        </Tag>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: 16, border: '1px solid #d9d9d9', borderRadius: 8, padding: 16, background: '#fafafa' }}>
+      <div style={{ fontWeight: 600, marginBottom: 12, fontSize: 14 }}>
+        📄 模板数据预览 — 请确认以下 {confirmData.htmlPreviews.length} 个模板的 HTML 内容
+      </div>
+
+      {confirmData.htmlPreviews.map((preview) => {
+        const isExpanded = expandedPreviews[preview.templateCode] ?? true;
+        return (
+          <Card
+            key={preview.templateCode}
+            size="small"
+            style={{ marginBottom: 12 }}
+            title={
+              <span
+                style={{ cursor: 'pointer', userSelect: 'none' }}
+                onClick={() => togglePreview(preview.templateCode)}
+              >
+                {isExpanded ? '▼' : '▶'} {preview.templateCode}
+              </span>
+            }
+          >
+            {isExpanded && (
+              <iframe
+                srcDoc={preview.html}
+                style={{
+                  width: '100%',
+                  height: 300,
+                  border: '1px solid #e8e8e8',
+                  borderRadius: 4,
+                }}
+                title={`Preview: ${preview.templateCode}`}
+                sandbox="allow-same-origin"
+              />
+            )}
+          </Card>
+        );
+      })}
+
+      <Space style={{ marginTop: 12 }}>
+        <Button type="primary" icon={<CheckOutlined />} onClick={handleConfirm}>
+          确认，继续提交
+        </Button>
+        <Button danger icon={<CloseOutlined />} onClick={handleCancel}>
+          取消
+        </Button>
+      </Space>
     </div>
   );
 }

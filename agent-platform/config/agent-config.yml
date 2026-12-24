@@ -11,38 +11,38 @@ llm:
       type: openai
       label: "My Provider"
       baseUrl: https://ai-ctc-eas-npd-op-foundry-01.openai.azure.com/openai/v1
-      apiKey: REPLACE_WITH_YOUR_AZURE_API_KEY
+      apiKey: ${AZURE_API_KEY}
 
   models:
     - id: Kimi-K2.6
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:40:54.983Z
+      lastTestedAt: 2026-12-21T09:13:17.487Z
     - id: Kimi-K2.7-Code
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:40:57.862Z
+      lastTestedAt: 2026-12-21T09:13:20.137Z
     - id: Kimi-K3.1-Pro
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:41:00.263Z
+      lastTestedAt: 2026-12-21T09:13:22.811Z
     - id: DeepSeek-V4-Pro
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:41:02.859Z
+      lastTestedAt: 2026-12-21T09:13:25.623Z
     - id: DeepSeek-V4-Flash-0731
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:41:05.582Z
+      lastTestedAt: 2026-12-21T09:13:27.766Z
     - id: DeepSeek-V4.1-Flash-1017
       provider: my-provider
       verified: true
-      lastTestedAt: 2026-12-04T02:41:07.681Z
+      lastTestedAt: 2026-12-21T09:13:29.976Z
 
 # ========== GitLab Configuration ==========
 gitlab:
   baseUrl: https://gitlab.com
-  apiToken: your-gitlab-token-here
+  apiToken: ${GITLAB_API_TOKEN}
   sshKeyComment: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIArOAq/E1afBmO41pceWWgE5RsoqWFuGM+ecVDjZAej9 Frank.xie@fwd.com"
   sshKeyPath: "~/.ssh/id_ed25519_fwd"
   defaultBaseBranch: presit
@@ -51,7 +51,7 @@ gitlab:
 jira:
   baseUrl: https://fwdctc.atlassian.net
   email: frank.xie@fwd.com
-  apiToken: REPLACE_WITH_YOUR_ATLASSIAN_API_TOKEN
+  apiToken: ${JIRA_API_TOKEN}
   groupUrl: https://fwdctc.atlassian.net
 
 # ========== Database Configuration (read-only) ==========

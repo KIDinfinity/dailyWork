@@ -1,0 +1,8 @@
+{
+  "id": "template-confirm",
+  "type": "skill",
+  "name": "Template Data Confirmation",
+  "description": "After liquibase generation, extract template_data from each generated XML, unescape it to HTML, and display the rendered HTML in chat for user confirmation. User must approve before proceeding to commit.\n\nThis is a UI-only step — no server tools are called. The system will:\n1. Collect templateDataHtml from each liquibase-email-template-update result in the previous step\n2. Render each as an HTML preview in the chat\n3. Wait for user to click Confirm or Cancel\n4. If confirmed, proceed to the next step (commit). If cancelled, stop the workflow.",
+  "tools": [],
+  "needConfirm": true
+}

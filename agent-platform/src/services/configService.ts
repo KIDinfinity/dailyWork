@@ -4,6 +4,14 @@ import type { AppConfig, LLMConfig, LLMProvider, LLMModel, ModelConfig } from '.
 let cachedModelConfig: ModelConfig | null = null;
 
 /**
+ * Resolve ${ENV_VAR} placeholders in a string value using Vite env vars.
+ * Falls back to the original value if the env var is not set.
+ */
+function resolveEnvPlaceholder(value: string, env: Record<string, string>): string {
+  return value.replace(/\$\{(\w+)\}/g, (_, name) => env[name] ?? `\${${name}}`);
+}
+
+/**
  * Load the aggregated configuration from agent-config.yml.
  * Always re-fetches from the server (no caching) so config changes take effect
  * immediately without requiring a dev-server restart.
@@ -15,10 +23,12 @@ export async function loadAppConfig(): Promise<AppConfig> {
   }
   const yamlText = await response.text();
   const raw = yaml.load(yamlText) as AppConfig;
+  const env = import.meta.env as Record<string, string>;
+
   // Inject secrets from VITE_ env vars into llm providers
   if (raw.llm) {
-    const apiKey = (import.meta.env as Record<string, string>).VITE_AZURE_API_KEY;
-    const githubPat = (import.meta.env as Record<string, string>).VITE_GITHUB_PAT;
+    const apiKey = env.VITE_AZURE_API_KEY;
+    const githubPat = env.VITE_GITHUB_PAT;
     raw.llm.providers = raw.llm.providers.map((p) => {
       const patched = { ...p };
       if (apiKey && (!p.apiKey || p.apiKey.startsWith('$'))) {
@@ -30,6 +40,17 @@ export async function loadAppConfig(): Promise<AppConfig> {
       return patched;
     });
   }
+
+  // Inject Jira API token from env
+  if (raw.jira?.apiToken) {
+    raw.jira.apiToken = resolveEnvPlaceholder(raw.jira.apiToken, env);
+  }
+
+  // Inject GitLab API token from env
+  if (raw.gitlab?.apiToken) {
+    raw.gitlab.apiToken = resolveEnvPlaceholder(raw.gitlab.apiToken, env);
+  }
+
   return raw;
 }
 

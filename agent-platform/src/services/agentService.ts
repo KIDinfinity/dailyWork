@@ -25,6 +25,25 @@ export interface AgentRunOptions {
   modelOverride?: string;
   /** AbortSignal to cancel an in-progress agent run */
   abortSignal?: AbortSignal;
+  /**
+   * Callback for confirmation steps. When a step has needConfirm: true,
+   * the system calls this with the confirm data and waits for the returned
+   * Promise to resolve (true = confirmed, false = cancelled).
+   */
+  onConfirm?: (data: ConfirmData) => Promise<boolean>;
+}
+
+/** Data passed to the confirmation callback */
+export interface ConfirmData {
+  /** The skill ID that triggered the confirmation */
+  skillId: string;
+  /** Human-readable title for the confirmation UI */
+  title: string;
+  /** Array of HTML previews to display (one per template) */
+  htmlPreviews: Array<{
+    templateCode: string;
+    html: string;
+  }>;
 }
 
 export interface AgentRunResult {
@@ -80,12 +99,31 @@ export async function runAgent(options: AgentRunOptions): Promise<AgentRunResult
   // Parse plan from LLM response
   const plan = parsePlan(agent.id, userPrompt, planResponse);
 
+  // If the user selected a workflow, use the workflow's predefined steps instead of LLM-generated ones.
+  // This ensures steps like template-confirm (needConfirm) are correctly included.
+  const workflowMatch = userPrompt.match(/\bworkflow:(\S+)\b/);
+  if (workflowMatch && plan.steps.length > 0) {
+    const workflowId = workflowMatch[1];
+    const workflow = resources.find((r) => r.type === 'workflow' && r.id === workflowId) as Workflow | undefined;
+    if (workflow?.steps && workflow.steps.length > 0) {
+      // Replace LLM-generated steps with workflow's predefined steps
+      plan.steps = workflow.steps.map((ws) => ({
+        stepId: ws.id,
+        skillId: ws.skillId,
+        toolIds: resources
+          .filter((r) => r.type === 'skill' && r.id === ws.skillId)
+          .flatMap((s) => (s as Skill).tools),
+        description: ws.description,
+      }));
+    }
+  }
+
   // Execute the plan if this agent supports execution
   let finalResponse = planResponse;
   let executedSteps: Array<{ step: PlanStep; results: ToolExecResult[] }> = [];
 
   if (isExecutableAgent(agent) && plan.steps.length > 0) {
-    const execResult = await executePlan(agent, plan, resources, resolvedModelId, userPrompt, options.onStreamChunk, options.abortSignal);
+    const execResult = await executePlan(agent, plan, resources, resolvedModelId, userPrompt, options.onStreamChunk, options.abortSignal, options.onConfirm);
     finalResponse = execResult.finalContent;
     executedSteps = execResult.stepResults;
   }
@@ -228,28 +266,32 @@ function buildPlanningPrompt(
     'For update-template-workflow, the user must provide these required fields:',
     '- jiraNo: Jira ticket key (e.g. MYNB-7454)',
     '- templateType: email or attachment (attachment covers pdf/html/docx)',
-    '- templateCode: The template_code to add/update (e.g. CounterOffer_Letter_MHIT_EPF_Online)',
+    '- templateCode: One or more template_codes to add/update. May be a single string or an array of strings (e.g. ["CounterOffer_Letter_MHIT_EPF_Online", "OmneAccConfirmationEmail_PP_Notice_Email"]). If an array, iterate steps 2-3 for EACH templateCode, then do step 4 once at the end.',
     '- region: Region code (e.g. PH, TH, MY)',
     '',
     'Optional fields for update-template-workflow:',
     '- msg: Short camelCase description (e.g. updateCounterOffer). If not provided or autoMsg:true is set, fetch the Jira ticket title and auto-generate a camelCase summary, then append "_Co-authored-by: Copilot"',
     '- branchType: feature (default) or hotfix — used as the branch prefix',
+    '- targetFullName: Custom target_file_full_name value. If provided, use it directly instead of querying the DB or using templateCode. For email type, the suffix .txt is auto-appended; for attachment type, .pdf is auto-appended.',
     '',
     'For update-template-workflow, target_file_full_name logic:',
-    '- If templateType is "email": target_file_full_name = templateCode',
-    '- If templateType is "attachment": query the DB (db-query-template-config) to look up target_file_full_name',
+    '- If user provided targetFullName: use it directly (suffix auto-appended by liquibase-ui)',
+    '- If templateType is "email" and no targetFullName: target_file_full_name = templateCode. SKIP step 2 (db-query) entirely — no tool call needed.',
+    '- If templateType is "attachment" and no targetFullName: query the DB (db-query-template-config) to look up target_file_full_name',
     '',
-    'The update-template-workflow steps are:',
-    '1. template-intake: Call branch-checkout with repoKey="venus-message-center" (NOT repoPath!), branchType={branchType}, jiraNo, msg, author="Frank". The tool auto-resolves the repo path from config.',
-    '2. template-db-query: Call db-query-template-config with { "templateCode": "<code>" }. It queries the presit MC DB and returns { templateCode, targetFileFullName, templateType }. For email type, targetFileFullName = templateCode; for attachment type, use the DB result.',
-    '3. template-liquibase-update: Call liquibase-email-template-update with { "templateCode": "<code>", "type": "email"|"attachment", "region": "<region>", "author": "Frank", "targetFileFullName": "<from step 2>" }. CRITICAL: use "type" not "templateType". The tool auto-saves liquidbase XML to venus-message-center changelog.',
-    '4. template-branch-submit: Call git-commit-push-mc with { "jiraNo": "<ticket>", "msg": "<camelCase>" }. Commits and pushes.',
+    'The update-template-workflow steps are (MUST execute in order, do NOT skip step 1):',
+    '1. template-intake: FIRST, call branch-checkout with repoKey="venus-message-center" (NOT repoPath!), branchType={branchType}, jiraNo, msg, author="Frank". This MUST succeed before any other steps. The tool auto-resolves the repo path from config.',
+    '2. template-db-query: ONLY for attachment type — call db-query-template-config with { "templateCode": "<code>", "region": "<region>" } to look up target_file_full_name. For email type, SKIP this step entirely — target_file_full_name = templateCode, no tool call needed.',
+    '3. template-liquibase-update: For EACH templateCode, call liquibase-email-template-update with { "templateCode": "<code>", "type": "email"|"attachment", "region": "<region>", "author": "Frank", "targetFileFullName": "<templateCode for email, DB result for attachment>" }. CRITICAL: use "type" not "templateType". The tool auto-saves liquidbase XML to venus-message-center changelog.',
+    '4. template-confirm: The system will automatically extract templateDataHtml from each liquibase result and display rendered HTML previews in the chat. The user must click "确认" to proceed or "取消" to stop. This step is handled by the UI — no tool call needed.',
+    '5. liquibase-standards: Review the generated liquidbase XML against the liquibase-standards checklist. Read the generated XML file, then apply the review-checklist.md. Write the review report to copilot-output/{jiraNo}/liquibase-review-{YYYYMMDD-HHmmss}.md.',
+    '6. template-branch-submit: Call git-commit-push-mc with { "jiraNo": "<ticket>", "msg": "<camelCase>" }. The tool auto-switches to the feature branch if needed. Commits locally only — do NOT push.',
     '',
     'CRITICAL — branch-checkout usage:',
     '- ALWAYS use repoKey="venus-message-center" or repoKey="venus-misc", NEVER pass a raw repoPath',
     '- The tool resolves the actual filesystem path from agent-config.yml automatically',
     '- Do NOT guess or construct repo paths like /Users/.../workspace/... — use repoKey only',
-    '- Auto-versioning: if a branch for the same jiraNo already exists, the tool automatically appends _v1, _v2, _v3... to the branch name. You do NOT need to handle versioning yourself — just pass the same msg and the tool figures it out.',
+    '- Branch reuse: if a branch for the same jiraNo already exists, the tool reuses it (checkout + pull) instead of creating a new one. No version suffixes.',
     '',
     'CRITICAL — liquibase-email-template-update parameter names:',
     '- Use "type" (not "templateType") for email vs attachment',
@@ -279,9 +321,25 @@ function buildPlanningPrompt(
     '3. Design the implementation approach, referencing the codebases the user mentioned',
     '',
     'For story-review:',
-    '1. First use jira-fetch to get the ticket details and acceptance criteria',
-    '2. Use git-multi-repo-status to scan the specified repos for uncommitted changes',
-    '3. Review the code diffs against the AC and produce P0/P1/P2/P3 findings',
+    '1. First use jira-fetch to get the ticket details. CRITICAL: Look for AC in ALL of these places:',
+    '   a) Custom Fields section (e.g. "Acceptance Criteria", "验收标准")',
+    '   b) Description field (may contain "Acceptance Criteria" heading)',
+    '   c) Comments (may contain AC updates or clarifications)',
+    '   d) Attached Document Contents (e.g. .docx files with AC)',
+    '   If NO AC is found in ANY of these places, this is a BLOCKING issue — report it as P0.',
+    '2. Extract ALL acceptance criteria (AC) from the ticket data. List each AC item explicitly with a number (AC-1, AC-2, ...).',
+    '   If AC is found, you MUST list every single AC item. Do NOT skip or summarize.',
+    '   If AC is NOT found, state clearly: "⚠️ 未找到验收标准（AC）" and mark as P0 blocking.',
+    '3. Use git-multi-repo-status with jiraNo and includeDiff: true to scan repos. This returns:',
+    '   a) jiraCommits — list of commits containing the jiraNo',
+    '   b) jiraChangedFiles — list of changed file paths',
+    '   c) jiraDiff — the combined diff (may be large)',
+    '4. CRITICAL: After getting the changed file list, use fs-read-file to read the ACTUAL content of key changed files.',
+    '   Read template files, config files, and any file referenced in the AC. Do NOT rely solely on the diff summary.',
+    '   For each file, compare its content against the AC requirements.',
+    '5. Review code diffs and file contents AGAINST EACH AC ITEM ONE BY ONE. For every AC, state whether it is: ✅ 已满足 / ⚠️ 部分满足 / ❌ 未满足.',
+    '   If there is no AC, review against the ticket description and title instead, but clearly note the lack of AC as a risk.',
+    '6. Produce P0/P1/P2/P3 findings with detailed Chinese descriptions.',
     '',
     'Output format for story-design:',
     '- Requirement analysis (business context, AC, constraints)',
@@ -291,35 +349,62 @@ function buildPlanningPrompt(
     'Output format for story-review — REQUIRED TEMPLATE, do NOT deviate:',
     '```',
     '## 改动概览',
-    '<summary of changes>',
+    '- **Jira Story**: {jiraNo} — {title}',
+    '- **状态**: {status}',
+    '- **经办人**: {assignee}',
+    '- **分支**: {branch}',
+    '- **提交数量**: {N} 个提交',
+    '- **变更文件**: 列出所有变更文件及简要说明',
+    '',
+    '## AC 逐条检查',
+    '逐条列出验收标准并标注检查结果：',
+    '| # | 验收标准 (AC) | 检查结果 | 说明 |',
+    '|---|-------------|---------|------|',
+    '| AC-1 | <AC 内容> | ✅ 已满足 / ⚠️ 部分满足 / ❌ 未满足 | <具体说明：代码中如何体现或为何未满足> |',
+    '（如果 AC 不明确或缺失，在此处明确标注风险）',
     '',
     '## Findings',
     '',
     '### P0 阻断',
-    '<P0 issues or "无 P0 阻断">',
+    '| 文件/位置 | 问题描述 | 对应 AC | 修复建议 |',
+    '|-----------|---------|--------|---------|',
+    '（无问题时写「无 P0 阻断」）',
     '',
     '### P1 重要',
-    '<P1 issues or "无 P1 重要问题">',
+    '| 文件/位置 | 问题描述 | 对应 AC | 修复建议 |',
+    '|-----------|---------|--------|---------|',
+    '（无问题时写「无 P1 重要问题」）',
     '',
     '### P2 建议',
-    '<P2 issues or "无 P2 建议">',
+    '| 文件/位置 | 问题描述 | 对应 AC | 修复建议 |',
+    '|-----------|---------|--------|---------|',
+    '（无问题时写「无 P2 建议」）',
     '',
     '### P3 优化',
-    '<P3 issues or "无 P3 优化">',
+    '| 文件/位置 | 问题描述 | 对应 AC | 修复建议 |',
+    '|-----------|---------|--------|---------|',
+    '（无问题时写「无 P3 优化」）',
     '',
     '## 注意事项',
-    '<observations, not defects>',
+    '<非缺陷的观察项，如：代码风格、潜在风险点、需要人工确认的内容>',
     '',
     '## 结论',
-    '<可合入 / 需要修改 / 阻塞>',
+    '<✅ 可合入 / ⚠️ 可合入（有建议项）/ ❌ 需要修改 / 🚫 阻塞>',
+    '<总结：AC 覆盖率 X/N，主要风险点>',
     '```',
     'ABSOLUTE RULES:',
-    '1. "## Findings" heading MUST appear. Never skip it. Never rename to "审查结论".',
-    '2. ALL FOUR "### P0/P1/P2/P3" sub-headings MUST appear under "## Findings", even if empty.',
-    '3. "## Findings" ONLY contains issues that NEED TO BE FIXED. Passing items go in "## 改动概览" or "## 注意事项".',
-    '4. P0=阻断/功能缺陷 | P1=重要/有风险 | P2=建议/规范 | P3=优化',
-    '5. Table: | File/Location | Description | AC Reference | Suggested Fix |',
-    '6. Empty level: "无 P0 阻断" / "无 P1 重要问题" / "无 P2 建议" / "无 P3 优化"',
+    '1. "## AC 逐条检查" section is MANDATORY. List every AC item and check it against the code changes.',
+    '2. "## Findings" heading MUST appear. Never skip it. Never rename to "审查结论".',
+    '3. ALL FOUR "### P0/P1/P2/P3" sub-headings MUST appear under "## Findings", even if empty.',
+    '4. "## Findings" ONLY contains issues that NEED TO BE FIXED. Passing items go in "## 改动概览" or "## 注意事项".',
+    '5. P0=阻断/功能缺陷 | P1=重要/有风险 | P2=建议/规范 | P3=优化',
+    '6. Table: | 文件/位置 | 问题描述 | 对应 AC | 修复建议 |',
+    '7. Empty level: "无 P0 阻断" / "无 P1 重要问题" / "无 P2 建议" / "无 P3 优化"',
+    '8. ALL descriptions MUST be in Chinese (中文).',
+    '9. Be DETAILED: for each finding, explain WHY it is a problem and HOW to fix it.',
+    '10. If AC is missing or unclear, report it as a P0 BLOCKING finding. Never assume AC is "passed" when AC is absent.',
+    '11. The "## AC 逐条检查" section MUST contain actual AC items. If no AC was found, write "⚠️ 未找到验收标准（AC）— 无法进行逐条检查" and add a P0 finding.',
+    '12. NEVER write "AC 全部通过" or "所有 AC 已满足" unless you have explicitly listed each AC item and verified it against code.',
     '',
     'IMPORTANT — Output File Writing:',
     'After completing the design or review, you MUST write the output as a Markdown file using the output-writer skill (which uses fs-write-file):',
@@ -327,6 +412,7 @@ function buildPlanningPrompt(
     '- For story-review: write to /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/review.md',
     '- The {jiraNo} is the Jira ticket key provided by the user (e.g. NBID-4013)',
     '- The fs-write-file tool auto-creates parent directories, so copilot-output/{jiraNo}/ will be created automatically',
+    '- ⚠️ If the target file already exists, fs-write-file will OVERWRITE it. This is the expected behavior — always write to the exact path, do NOT create a new filename or add a suffix.',
     '- The file content should be a complete, well-formatted Markdown document with all sections from the workflow output',
   ].join('\n') : '';
 
@@ -528,7 +614,8 @@ async function executePlan(
   modelId: string,
   userPrompt: string,
   onStreamChunk?: (chunk: string) => void,
-  abortSignal?: AbortSignal
+  abortSignal?: AbortSignal,
+  onConfirm?: (data: ConfirmData) => Promise<boolean>
 ): Promise<{ finalContent: string; stepResults: Array<{ step: PlanStep; results: ToolExecResult[] }> }> {
   const stepResults: Array<{ step: PlanStep; results: ToolExecResult[] }> = [];
   const allResultsLog: string[] = [];
@@ -555,6 +642,54 @@ async function executePlan(
     checkAborted();
     const step = execSteps[i];
     emit(`### 步骤 ${i + 1}/${plan.steps.length}: ${step.description}\n`);
+
+    // Check if this step needs user confirmation (e.g. template-confirm)
+    const stepSkill = resources.find((r) => r.id === step.skillId) as Skill | undefined;
+    if (stepSkill?.needConfirm) {
+      // Collect templateDataHtml from previous step results
+      const htmlPreviews: Array<{ templateCode: string; html: string }> = [];
+      for (const sr of stepResults) {
+        for (const r of sr.results) {
+          if (r.success && r.data && typeof r.data === 'object') {
+            const data = r.data as Record<string, unknown>;
+            if (data.templateDataHtml && typeof data.templateDataHtml === 'string') {
+              htmlPreviews.push({
+                templateCode: (data.templateCode as string) || 'unknown',
+                html: data.templateDataHtml,
+              });
+            }
+          }
+        }
+      }
+
+      if (htmlPreviews.length > 0 && onConfirm) {
+        emit(`\n📄 **模板数据预览** — 请在下方确认后再继续\n\n`);
+        // Emit HTML previews as iframe markers
+        for (const preview of htmlPreviews) {
+          emit(`\n**${preview.templateCode}**\n`);
+          // Use a special marker that ChatInput can detect and render as iframe
+          emit(`\`\`\`template-html:${preview.templateCode}\n${preview.html}\n\`\`\`\n`);
+        }
+
+        const confirmed = await onConfirm({
+          skillId: step.skillId,
+          title: step.description,
+          htmlPreviews,
+        });
+
+        if (!confirmed) {
+          emit(`\n❌ **用户取消了操作**，工作流已停止。\n`);
+          // Return early — don't execute remaining steps
+          return { finalContent: '操作已取消。', stepResults };
+        }
+        emit(`\n✅ **用户已确认**，继续执行...\n\n`);
+      } else {
+        emit(`⚠️ 确认步骤没有可预览的模板数据，跳过确认\n`);
+      }
+
+      stepResults.push({ step, results: [] });
+      continue;
+    }
 
     // Ask the LLM to determine what tool arguments to use for this step
     const toolArgsPrompt = buildToolArgsPrompt(step, resources, userPrompt, allResultsLog);
@@ -689,15 +824,15 @@ function buildToolArgsPrompt(
     '- Use information from the user prompt and previous results to fill in arguments',
     '- For jira-fetch: input is { "jiraNo": "<ticket key>" } — extract the Jira ticket key from the user prompt (e.g. "MYNB-7385", "NBID-4013", "MDLHK-3090")',
     '- For branch-checkout: input is { "repoKey": "venus-misc" | "venus-message-center", "branchType": "feature" | "hotfix", "jiraNo": "<ticket>", "msg": "<camelCase>", "author": "Frank" }. CRITICAL: always use repoKey, NEVER repoPath. The tool resolves the actual filesystem path from config automatically. For update-template workflow use repoKey="venus-message-center", for i18n workflow use repoKey="venus-misc".',
-    '- For db-query-template-config: input is { "templateCode": "<code>" }. Queries the presit MC database (venus_mc.mc_crpd_template_config) and returns { templateCode, targetFileFullName, templateType }. The DB config is read from agent-config.yml automatically.',
-    '- For liquibase-email-template-update: input is { "templateCode": "<code>", "type": "email" | "attachment", "region": "<region code e.g. MY, PH, TH>", "author": "Frank", "targetFileFullName": "<from db-query-template-config result>" }. CRITICAL: use "type" not "templateType". The "targetFileFullName" MUST come from the db-query-template-config result. For email type, targetFileFullName is the same as templateCode. Saves liquidbase XML to venus-message-center changelog automatically.',
+    '- For db-query-template-config: input is { "templateCode": "<code>", "region": "<region code e.g. HK, MY, PH>" }. Queries the region-specific presit MC database (venus_mc.mc_crpd_template_config) and returns { templateCode, targetFileFullName, templateType }. The DB is auto-resolved from mysql-environments.json based on region.',
+    '- For liquibase-email-template-update: input is { "templateCode": "<code>", "type": "email" | "attachment", "region": "<region code e.g. MY, PH, TH>", "author": "Frank", "targetFileFullName": "<from db-query-template-config or user-provided targetFullName>" }. CRITICAL: use "type" not "templateType". The "targetFileFullName" comes from: (1) user-provided targetFullName if given, (2) db-query-template-config result for attachment type, or (3) same as templateCode for email type. The changelog path is auto-resolved from config — do NOT pass changelogDir. The generated changeSet id format is ZZZyyyyMMddHHmmss (17 chars) and MUST equal trans_id.',
     '- For git-commit-push-mc: input is { "jiraNo": "<ticket>", "msg": "<camelCase>" }. Commits all changes in venus-message-center with message "{jiraNo} frank_updateTemplate{msg}_ai" and pushes the current branch. Never force pushes.',
     '- For git-commit-push-venus: input is { "jiraNo": "<ticket>", "msg": "<camelCase>" }. Commits all changes in venus-misc with message "{jiraNo} frank_addMisc{msg}_ai" and pushes the current branch. Never force pushes.',
     '- For liquibase-upload: input is { "excelPath": "<absolute path to Excel file>" }. Uploads Excel to liquibase-ui.',
     '- For liquibase-generate: input is { "typeCode": "<code>", "dictCode": "<code>", "dictName": "<name>", "language": "en-US" | "ja-JP" | "th-TH", "order": "<optional>" }. Generates liquidbase XML and saves to venus-misc changelog.',
     '- For excel-prepare: input is { "typeCode": "<code>", "dictCode": "<code>", "dictName": "<name>", "language": "en-US" | "ja-JP" | "th-TH", "order": "<optional>" }. Prepares Excel file from template.',
-    '- For git-multi-repo-status: input is { "repos": [{ "path": "<absolute path>", "baseBranch": "<branch>" }], "includeDiff": true }. Default baseBranch is "presit", except for email-template which uses "master". Repo paths are under /Users/226838/Documents/company/',
-    '- For fs-read-file: input is { "path": "<absolute file path>" }',
+    '- For git-multi-repo-status: input is { "repos": [{ "path": "<absolute path>", "baseBranch": "<branch>" }], "includeDiff": true, "jiraNo": "<ticket key>" }. Default baseBranch is "presit", except for email-template which uses "master". ALWAYS pass jiraNo — it enables searching for related commits on the base branch even if the feature branch is already merged. Repo paths are under /Users/226838/Documents/company/',
+    '- For fs-read-file: input is { "path": "<absolute file path>" }. For story-review, after git-multi-repo-status returns jiraChangedFiles, use fs-read-file to read the actual content of each changed file for detailed AC review.',
     '- For fs-write-file: input is { "path": "<absolute file path>", "content": "<markdown content>" }. CRITICAL: The path MUST be /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/design.md (for design) or /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/review.md (for review). Extract {jiraNo} from the user prompt — it is the Jira ticket key like MDLHK-3090 or MYNB-7385. The "content" must be the COMPLETE markdown output, not a summary.',
     '- For fs-list-dir: input is { "path": "<absolute directory path>" }',
   ].join('\n');

@@ -1,0 +1,33 @@
+{
+  "id": "i18n-workflow",
+  "type": "workflow",
+  "name": "I18n Workflow",
+  "description": "End-to-end i18n liquidbase workflow: (1) Sync venus-misc repo to presit, pull latest, create a new feature/hotfix branch; (2) Extract i18n data from prompt and prepare Excel file (or use provided Excel); (3) Upload Excel to liquibase-ui service; (4) Generate liquidbase XML and place it in venus-misc changelog directory; (5) Review generated liquidbase against liquibase-standards and write review report; (6) Commit and push the new branch (never force push).",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "i18n-intake",
+      "description": "Sync venus-misc repo: checkout presit, pull latest, create or reuse a working branch named {branchType}/{jiraNo}_Frank_{msg}. If a branch for this jiraNo already exists, reuse it (checkout + pull) instead of creating a new one. Safety: never force push, refuse to operate on protected branches (presit, sit, uat, master)."
+    },
+    {
+      "id": "step2",
+      "skillId": "i18n-excel-prep",
+      "description": "Prepare the i18n Excel file: if excelPath is provided, use it directly. Otherwise, extract typeCode, dictCode, dictName, language (default en-US), and optional order from the prompt, then write them into the Excel template (venus_misc.misc_dict.xlsx)."
+    },
+    {
+      "id": "step3",
+      "skillId": "i18n-liquibase-generate",
+      "description": "Upload the prepared Excel to the liquibase-ui service (https://10.22.171.61/common, project: /Users/226838/Documents/company/liquibase-ui), then trigger the generateLiquibase operation. Download the generated liquidbase XML file and place it into venus-misc/db/src/main/resources/db/changelog/. MUST follow liquibase-standards (SKILL.md at /Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/)."
+    },
+    {
+      "id": "step4",
+      "skillId": "liquibase-standards",
+      "description": "Review the generated liquidbase XML against the liquibase-standards checklist. Read the generated XML file, then apply the review-checklist.md from /Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/references/. Write the review report to copilot-output/{jiraNo}/liquibase-review-{YYYYMMDD-HHmmss}.md. If Blocker/High issues found, fix them in the XML first before proceeding."
+    },
+    {
+      "id": "step5",
+      "skillId": "i18n-branch-submit",
+      "description": "Stage all changes, commit with message '{jiraNo} frank_addMisc{msg}_aiV{index}', and push the current branch to origin. Commit message rule: before committing, run `git log --oneline -100` to find commits with the same jiraNo ending with `_aiV{N}`; if found, reuse the same prefix and increment N (highest N+1); otherwise start from _aiV0. Never force push — refuse if the remote already has the branch or if the target is a protected branch."
+    }
+  ]
+}

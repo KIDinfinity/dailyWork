@@ -303,6 +303,11 @@ export default function ChatInput() {
       const msgValue = values.msg;
       const hasMsg = msgValue && String(msgValue).trim().length > 0;
 
+      // Include workflow ID so agentService can use workflow's predefined steps
+      if (selectedWorkflow) {
+        parts.push(`workflow:${selectedWorkflow.id}`);
+      }
+
       Object.entries(values).forEach(([key, value]) => {
         if (key === 'workflow') return; // skip workflow selector itself
         if (key === 'msg' && !hasMsg) return; // skip empty msg — agent will auto-generate
@@ -338,8 +343,12 @@ export default function ChatInput() {
     );
     const allFields = owningAgent?.inputFields || [];
     // Filter: show fields that either have no workflowId (shared) or match the selected workflow
+    // When a workflow is already selected, hide the workflow selector field
     return allFields.filter(
-      (f) => !f.workflowId || f.workflowId === selectedWorkflow.id
+      (f) => {
+        if (f.name === 'workflow' && selectedWorkflow) return false;
+        return !f.workflowId || f.workflowId === selectedWorkflow.id;
+      }
     );
   }, [selectedWorkflow, availableAgents]);
 
@@ -483,6 +492,34 @@ export default function ChatInput() {
         }));
       };
 
+      // Confirmation callback: when a step needs user confirmation,
+      // update the assistant message with confirmData and wait for user action
+      const onConfirm = (confirmData: import('../../services/agentService').ConfirmData) => {
+        return new Promise<boolean>((resolve) => {
+          useChatStore.setState((state) => ({
+            chats: state.chats.map((c) => {
+              if (c.id !== activeChatId) return c;
+              return {
+                ...c,
+                messages: c.messages.map((m) =>
+                  m.id === assistantMsgId
+                    ? {
+                        ...m,
+                        content: streamedContent,
+                        confirmData: {
+                          ...confirmData,
+                          _resolve: resolve,
+                        },
+                      }
+                    : m
+                ),
+                updatedAt: new Date().toISOString(),
+              };
+            }),
+          }));
+        });
+      };
+
       const result = await runAgent({
         chatId: activeChatId,
         sequence,
@@ -495,6 +532,7 @@ export default function ChatInput() {
         modelOverride: overrideModelId || undefined,
         onStreamChunk,
         abortSignal: abortController.signal,
+        onConfirm,
       });
 
       // Final update with trace data
@@ -903,7 +941,11 @@ export default function ChatInput() {
         onCancel={() => setWorkflowFormOpen(false)}
         onOk={handleWorkflowFormSubmit}
         okText="Run Workflow"
-        width={520}
+        width={720}
+        styles={{
+          body: { minHeight: 200, maxHeight: '70vh', overflow: 'auto' },
+        }}
+        style={{ minWidth: 520, resize: 'both', overflow: 'auto' }}
         destroyOnClose
       >
         <div style={{ marginBottom: 16, color: '#666', fontSize: 13 }}>
@@ -946,6 +988,24 @@ export default function ChatInput() {
                     options={(f.options || []).map((o: string) => ({ value: o, label: o }))}
                     placeholder={`Select ${f.label}`}
                     allowClear={!f.required}
+                  />
+                </Form.Item>
+              );
+            }
+            if (f.type === 'tags') {
+              return (
+                <Form.Item
+                  key={f.name}
+                  name={f.name}
+                  label={f.label}
+                  rules={f.required ? [{ required: true, message: `${f.label} is required` }] : []}
+                  extra={f.description}
+                >
+                  <Select
+                    mode="tags"
+                    placeholder={`Type and press Enter to add ${f.label}`}
+                    tokenSeparators={[',', ' ']}
+                    style={{ width: '100%' }}
                   />
                 </Form.Item>
               );

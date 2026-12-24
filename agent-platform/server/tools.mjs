@@ -6,9 +6,47 @@
  * email_agent tools get registered as they're implemented one by one.
  */
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import * as git from './git.mjs';
 import * as fsx from './fs.mjs';
 import * as doc from './doc.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Resolve the correct venusMc DB config for a given region.
+ * Looks up {region}-presit.venusMc in mysql-environments.json first,
+ * then falls back to shared.venusMc, then to normalConfig.mcDbConfig.
+ */
+function resolveMcDbConfig(region, normalConfig) {
+  const regionKey = `${region.toLowerCase()}-presit`;
+  try {
+    const envPath = path.resolve(__dirname, '../config/mysql-environments.json');
+    const envConfig = JSON.parse(readFileSync(envPath, 'utf8'));
+    const regionDb = envConfig?.environments?.[regionKey]?.venusMc;
+    if (regionDb) {
+      return {
+        host: regionDb.host,
+        port: regionDb.port || 3306,
+        database: regionDb.database,
+        username: regionDb.username,
+        password: regionDb.password,
+      };
+    }
+    const sharedDb = envConfig?.shared?.venusMc;
+    if (sharedDb) {
+      return {
+        host: sharedDb.host,
+        port: sharedDb.port || 3306,
+        database: sharedDb.database,
+        username: sharedDb.username,
+        password: sharedDb.password,
+      };
+    }
+  } catch (_) { /* fall through to mcDbConfig */ }
+  return normalConfig.mcDbConfig;
+}
 
 function resolvePathTemplate(template, { region, templateCode }) {
   let resolved = template;
@@ -81,23 +119,17 @@ export const toolHandlers = {
     }
 
     const computedBranch = `${branchType}/${jiraNo}_${author || config.branchAuthor}_${shortMsg}`;
-    if (await git.branchExists(repoPath, computedBranch)) {
-      await git.checkout(repoPath, computedBranch);
-      return { currentBranch: computedBranch, created: false, reused: true };
-    }
 
-    // Safety gate: if other branches already exist for this jiraNo but don't exactly
-    // match the computed name, refuse to silently fork a brand-new branch from master —
-    // that fragments work already in progress. Caller must either pass `branch` to reuse
-    // one explicitly, or `confirmNewBranch:true` to acknowledge creating a new one anyway.
-    if (jiraNo && !confirmNewBranch) {
+    // If a branch for this jiraNo already exists, reuse it (one branch per jiraNo)
+    if (jiraNo) {
       const existing = await git.listBranchesContaining(repoPath, jiraNo);
       if (existing.length > 0) {
-        throw new Error(
-          `Found ${existing.length} existing branch(es) for jiraNo "${jiraNo}" that don't match the computed name ` +
-          `"${computedBranch}": ${existing.join(', ')}. Pass \`branch\` to reuse one of them, or ` +
-          `\`confirmNewBranch: true\` to create a new branch from ${config.baseBranch} anyway.`
-        );
+        // Prefer exact match, otherwise use the first existing branch
+        const reuseBranch = existing.includes(computedBranch)
+          ? computedBranch
+          : existing[0];
+        await git.checkout(repoPath, reuseBranch);
+        return { currentBranch: reuseBranch, created: false, reused: true };
       }
     }
 
@@ -138,7 +170,7 @@ export const toolHandlers = {
    *   results: array of per-repo status objects.
    */
   async 'git-multi-repo-status'(input) {
-    const { repos = [], includeDiff = false } = input;
+    const { repos = [], includeDiff = false, jiraNo } = input;
     const results = [];
 
     for (const repo of repos) {
@@ -173,6 +205,27 @@ export const toolHandlers = {
           repoResult.commitsAgainstBase = againstBase.commits;
           if (includeDiff) {
             repoResult.diffAgainstBase = againstBase.diff;
+          }
+        }
+
+        // If jiraNo is provided, search for related commits on the base branch
+        // This handles the case where the feature branch is already merged or
+        // doesn't exist locally — we find commits by jiraNo in the commit message.
+        if (jiraNo) {
+          const jiraSearch = await git.searchCommitsByJira(repoPath, baseBranch, jiraNo).catch(() => ({ diff: '', commits: [], changedFiles: [] }));
+          if (jiraSearch.commits.length > 0) {
+            repoResult.jiraCommits = jiraSearch.commits;
+            repoResult.jiraChangedFiles = jiraSearch.changedFiles;
+            if (includeDiff) {
+              // Truncate diff to avoid overwhelming the LLM context.
+              // The full file contents should be read via fs-read-file instead.
+              const MAX_DIFF_LENGTH = 50000;
+              const fullDiff = jiraSearch.diff;
+              repoResult.jiraDiff = fullDiff.length > MAX_DIFF_LENGTH
+                ? fullDiff.substring(0, MAX_DIFF_LENGTH) + `\n... [truncated, ${fullDiff.length - MAX_DIFF_LENGTH} more chars. Use fs-read-file to read individual files]`
+                : fullDiff;
+              repoResult.jiraDiffTruncated = fullDiff.length > MAX_DIFF_LENGTH;
+            }
           }
         }
 
@@ -452,8 +505,11 @@ export const toolHandlers = {
       throw new Error(`Refusing to commit/push on protected branch "${currentBranch}".`);
     }
 
-    // Commit
-    const commitMessage = `${jiraNo} frank_addMisc${msg}_ai`;
+    // Commit — auto-index based on existing commits on this branch
+    const baseBranch = normalConfig.baseBranch || 'presit';
+    const existingCount = await git.countBranchCommits(repoPath, baseBranch);
+    const commitIndex = String(existingCount + 1).padStart(2, '0');
+    const commitMessage = `${jiraNo} frank_addMisc${msg}_ai_${commitIndex}`;
     const commitResult = await (async () => {
       await git.addAll(repoPath);
       return git.commit(repoPath, commitMessage);
@@ -538,63 +594,54 @@ export const toolHandlers = {
       throw new Error('branchType, jiraNo, and msg are all required');
     }
 
-    const baseBranchName = `${branchType}/${jiraNo}_${author || 'Frank'}_${msg}`;
+    const computedBranch = `${branchType}/${jiraNo}_${author || 'Frank'}_${msg}`;
     const protectedList = protectedBranches || normalConfig.protectedBranches || ['presit', 'sit', 'uat', 'master', 'nb-uat'];
-
-    // Check if any branch for this jiraNo already exists, and auto-version if needed
-    const existingBranches = await git.listBranchesContaining(repoPath, `${branchType}/${jiraNo}_`);
-    let computedBranch = baseBranchName;
-
-    if (existingBranches.length > 0) {
-      // Find the highest version suffix (v1, v2, v3...) across all matching branches
-      let maxVersion = 0;
-      const versionRegex = /_v(\d+)$/;
-      for (const b of existingBranches) {
-        const match = b.match(versionRegex);
-        if (match) {
-          const v = parseInt(match[1], 10);
-          if (v > maxVersion) maxVersion = v;
-        } else if (b === baseBranchName) {
-          // The base branch (no version suffix) exists — treat as v0
-          if (maxVersion < 1) maxVersion = 0;
-        }
-      }
-
-      // If the exact base branch exists, increment version
-      if (existingBranches.includes(baseBranchName) || maxVersion > 0) {
-        const nextVersion = maxVersion + 1;
-        computedBranch = `${baseBranchName}_v${nextVersion}`;
-      }
-    }
 
     // Safety: refuse if computed branch matches a protected branch
     if (protectedList.includes(computedBranch)) {
       throw new Error(`Refusing to operate on protected branch "${computedBranch}".`);
     }
 
-    // If the computed branch already exists (shouldn't happen with versioning, but safety check)
-    if (await git.branchExists(repoPath, computedBranch)) {
-      await git.checkout(repoPath, computedBranch);
-      return { currentBranch: computedBranch, created: false, reused: true };
+    // If a branch for this jiraNo already exists, reuse it (one branch per jiraNo)
+    const existingBranches = await git.listBranchesContaining(repoPath, `${branchType}/${jiraNo}_`);
+    if (existingBranches.length > 0) {
+      // Prefer exact match, otherwise use the first existing branch
+      const reuseBranch = existingBranches.includes(computedBranch)
+        ? computedBranch
+        : existingBranches[0];
+      await git.checkout(repoPath, reuseBranch);
+      return { currentBranch: reuseBranch, created: false, reused: true };
     }
 
     // Checkout base, pull, create new branch
     await git.checkout(repoPath, baseBranch);
     await git.pull(repoPath);
     await git.checkoutNewBranch(repoPath, computedBranch, baseBranch);
-    return { currentBranch: computedBranch, created: true, reused: false, baseBranchName };
+    return { currentBranch: computedBranch, created: true, reused: false };
   },
 
   /**
    * Query the venus_mc.mc_crpd_template_config table for target_file_full_name
-   * by template_code. Uses the shared presit DB config from agent-config.yml.
+   * by template_code(s). Supports single templateCode or comma-separated templateCodes.
+   * Uses the region-specific presit DB config resolved from mysql-environments.json.
    */
   async 'db-query-template-config'(input, config) {
     const normalConfig = config.normalAgent || {};
-    const { templateCode } = input;
-    if (!templateCode) throw new Error('templateCode is required');
+    const { templateCode, templateCodes, region } = input;
 
-    const dbConfig = normalConfig.mcDbConfig;
+    // Support single templateCode, array of templateCodes, or comma-separated string
+    const codes = (() => {
+      if (templateCodes) {
+        return Array.isArray(templateCodes) ? templateCodes : templateCodes.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (templateCode) {
+        return Array.isArray(templateCode) ? templateCode : [templateCode];
+      }
+      return [];
+    })();
+    if (codes.length === 0) throw new Error('templateCode or templateCodes is required');
+
+    const dbConfig = region ? resolveMcDbConfig(region, normalConfig) : normalConfig.mcDbConfig;
     if (!dbConfig) throw new Error('normalAgent.mcDbConfig is not configured');
 
     try {
@@ -607,23 +654,26 @@ export const toolHandlers = {
         database: dbConfig.database,
       });
 
+      const placeholders = codes.map(() => '?').join(',');
       const [rows] = await connection.execute(
-        'SELECT template_code, target_file_full_name, template_type FROM mc_crpd_template_config WHERE template_code = ?',
-        [templateCode]
+        `SELECT template_code, target_file_full_name, template_type FROM mc_crpd_template_config WHERE template_code IN (${placeholders})`,
+        codes
       );
 
       await connection.end();
 
       if (!rows || rows.length === 0) {
-        throw new Error(`No record found for template_code "${templateCode}" in mc_crpd_template_config`);
+        throw new Error(`No records found for template_codes "${codes.join(', ')}" in mc_crpd_template_config`);
       }
 
-      const row = rows[0];
-      return {
+      // Return array of results (one per template_code)
+      const results = rows.map(row => ({
         templateCode: row.template_code,
         targetFileFullName: row.target_file_full_name,
         templateType: row.template_type,
-      };
+      }));
+
+      return { results, count: results.length };
     } catch (err) {
       throw new Error(`Failed to query template config: ${err.message}`);
     }
@@ -640,7 +690,7 @@ export const toolHandlers = {
    */
   async 'liquibase-email-template-update'(input, config) {
     const normalConfig = config.normalAgent || {};
-    const { templateCode, type, region, author, targetFileFullName, changelogDir } = input;
+    const { templateCode, type, region, author, targetFileFullName } = input;
 
     if (!templateCode) throw new Error('templateCode is required');
     if (!type) throw new Error('type is required (email or attachment)');
@@ -648,13 +698,14 @@ export const toolHandlers = {
     if (!author) throw new Error('author is required');
     if (!targetFileFullName) throw new Error('targetFileFullName is required');
 
-    const changelogPath = changelogDir || normalConfig.mcChangelogDir;
-    if (!changelogPath) throw new Error('changelogDir is required');
+    // Always use the configured changelog dir — never allow LLM to override
+    const changelogPath = normalConfig.mcChangelogDir;
+    if (!changelogPath) throw new Error('mcChangelogDir is not configured in agent-config.yml');
 
     const regionCode = region.toUpperCase();
 
     // Step 1: Query DB for template_type
-    const dbConfig = normalConfig.mcDbConfig;
+    const dbConfig = resolveMcDbConfig(regionCode, normalConfig);
     if (!dbConfig) throw new Error('normalAgent.mcDbConfig is not configured');
 
     let templateType;
@@ -719,12 +770,16 @@ export const toolHandlers = {
       throw new Error(`Failed to fetch template data from emailTplService: ${err.message}`);
     }
 
-    // Step 4: Generate IDs and timestamps
+    // Step 4: Generate IDs and timestamps (single Date instance for consistency)
     const { v4: uuidv4 } = await import('uuid');
-    const transId = uuidv4();
     const id = uuidv4();
-    const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
-    const changeSetId = `${now.slice(0, 10).replace(/-/g, '')}-01`;
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const now = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+    // changeSet id format: ZZZyyyyMMddHHmmss (17 chars), same as trans_id (three-value consistency)
+    const changeSetId = `ZZZ${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const transId = changeSetId;
 
     // Step 5: Build the liquidbase XML
     const xmlHeader = `<?xml version="1.1" encoding="UTF-8" standalone="no"?>
@@ -792,13 +847,16 @@ export const toolHandlers = {
       templateType,
       templateProcessorBean,
       regionCode,
+      // Raw template data (NOT XML-escaped) for HTML preview in confirmation step
+      templateDataHtml: templateData,
     };
   },
 
   /**
-   * Stage all changes in venus-message-center, commit with message
-   * '{jiraNo} frank_updateTemplate{msg}_ai', and push the current branch.
-   * Never force push. Refuses protected branches.
+   * Stage all changes in venus-message-center and commit locally with message
+   * '{jiraNo} frank_updateTemplate{msg}_ai_{index}'. Does NOT push.
+   * If currently on a protected branch, auto-switches to the feature branch
+   * for the given jiraNo (if one exists).
    */
   async 'git-commit-push-mc'(input, config) {
     const normalConfig = config.normalAgent || {};
@@ -809,42 +867,41 @@ export const toolHandlers = {
     if (!jiraNo || !msg) throw new Error('jiraNo and msg are required');
 
     const protectedBranches = normalConfig.protectedBranches || ['presit', 'sit', 'uat', 'master', 'nb-uat'];
-    const currentBranch = await git.getCurrentBranch(repoPath);
+    let currentBranch = await git.getCurrentBranch(repoPath);
 
-    // Safety: refuse to operate on protected branches
+    // If on a protected branch, try to auto-switch to the feature branch for this jiraNo
     if (protectedBranches.includes(currentBranch)) {
-      throw new Error(`Refusing to commit/push on protected branch "${currentBranch}".`);
+      const existingBranches = await git.listBranchesContaining(repoPath, jiraNo);
+      if (existingBranches.length > 0) {
+        // Switch to the first matching feature branch
+        const targetBranch = existingBranches[0];
+        await git.checkout(repoPath, targetBranch);
+        currentBranch = targetBranch;
+      } else {
+        throw new Error(
+          `Refusing to commit on protected branch "${currentBranch}". ` +
+          `No existing branch found for jiraNo "${jiraNo}". ` +
+          `Please call branch-checkout first to create a feature branch.`
+        );
+      }
     }
 
-    // Commit
-    const commitMessage = `${jiraNo} frank_updateTemplate${msg}_ai`;
+    // Commit — auto-index based on existing commits on this branch
+    const baseBranch = normalConfig.baseBranch || 'presit';
+    const existingCount = await git.countBranchCommits(repoPath, baseBranch);
+    const commitIndex = String(existingCount + 1).padStart(2, '0');
+    const commitMessage = `${jiraNo} frank_updateTemplate${msg}_ai_${commitIndex}`;
     const commitResult = await (async () => {
       await git.addAll(repoPath);
       return git.commit(repoPath, commitMessage);
     })();
 
-    // Push (never force push)
-    let pushResult;
-    try {
-      await git.push(repoPath, currentBranch);
-      pushResult = { pushed: true };
-    } catch (err) {
-      if (/rejected|non-fast-forward/i.test(err.message)) {
-        throw new Error(
-          `Push rejected: the remote branch "${currentBranch}" already has commits. ` +
-          'Never force push to avoid overwriting protected branches. ' +
-          'Please resolve manually or use a different branch name.'
-        );
-      }
-      throw err;
-    }
-
     return {
       committed: commitResult.committed,
       sha: commitResult.sha || null,
-      pushed: pushResult.pushed,
       branch: currentBranch,
-      remoteUrl: await git.remoteUrl(repoPath),
+      message: commitMessage,
+      note: 'Committed locally only — no push performed.',
     };
   },
 };

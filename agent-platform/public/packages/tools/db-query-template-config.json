@@ -1,0 +1,16 @@
+{
+  "id": "db-query-template-config",
+  "type": "tool",
+  "name": "DB Query Template Config",
+  "description": "Query the venus_mc.mc_crpd_template_config table (presit, shared DB at 10.22.170.16) to look up the target_file_full_name for a given template_code. Used by the update-template workflow when the type is attachment/pdf/html (not email).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateCode": {
+        "type": "string",
+        "description": "The template_code to look up, e.g. CounterOffer_Letter_MHIT_EPF_Online."
+      }
+    },
+    "required": ["templateCode"]
+  }
+}

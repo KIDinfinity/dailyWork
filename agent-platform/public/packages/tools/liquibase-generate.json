@@ -1,0 +1,16 @@
+{
+  "id": "liquibase-generate",
+  "type": "tool",
+  "name": "Liquibase Generate",
+  "description": "Trigger the generateLiquibase operation on the liquibase-ui service (project: /Users/226838/Documents/company/liquibase-ui, remote: https://10.22.171.61/common). This sends the uploaded i18n data to the /api/i18n/generateLiquibase endpoint, downloads the generated liquidbase XML file, and saves it to the venus-misc changelog directory (db/src/main/resources/db/changelog/).\n\n## Liquibase 规范（必须遵守）\n\n生成的 XML 必须完全符合 `/Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/SKILL.md` 规范。执行前必须先读取该 SKILL.md 及按需的 references。\n\n### 关键格式要求\n- changeSet id: `ZZZ{yyyyMMddHHmmss}` 17位格式（如 `ZZZ20261214105359`），由 liquibase-ui 的 `ctx.helper.generateChangeSetId()` 生成\n- trans_id 必须等于 changeSet id（三值一致：changeSet id = trans_id = sqlCheck 下限）\n- INSERT 的 id 必须是标准 UUID\n- DML 必须有正确的 context（按 ticket 前缀映射：NBID→id, MYNB→my, PHNB→ph, MDLTH→th, MDLHK→hk, VNNB→vn, MDLJP→jp, OPPC→hk,hk_pc, VENUS→需确认）\n- 一个文件只能有一个 changeSet\n- 生成后必须按 review-checklist.md 逐项自检，并将 review 结果写入 `copilot-output/{jiraNo}/liquibase-review-{timestamp}.md`",
+  "inputSchema": {
+    "author": "string (required) — Jira ticket 号作为 author，如 NBID-4224。必须由用户在本次请求中明确提供",
+    "context": "string (required) — liquidbase context filter，按 ticket 前缀映射（如 id, my, ph, th, hk, vn, jp, hk,hk_pc）",
+    "changelogDir": "string (required) — absolute path to the venus-misc changelog directory, e.g. /Users/226838/Documents/company/venus-misc/db/src/main/resources/db/changelog"
+  },
+  "outputSchema": {
+    "success": "boolean — whether the liquidbase was generated and saved",
+    "filePath": "string — absolute path to the saved liquidbase XML file",
+    "fileName": "string — the generated file name"
+  }
+}

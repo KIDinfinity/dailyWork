@@ -1,0 +1,7 @@
+{
+  "id": "db-liquibase-generate",
+  "type": "skill",
+  "name": "DB Liquibase Generate",
+  "description": "Generate Liquibase XML changeset from database rows using delete+insert pattern. Connects to the target database (read-only SELECT), queries rows matching the dataSelect conditions, verifies uniqueness, then generates a Liquibase XML file with ONE changeset containing all delete+insert pairs (all rows share the same trans_id). Automatically sets modifier=author, gmt_modified=current time, trans_id=changeset id. Output saved to copilot-output/liquidbase/.\n\n## Workflow\n1. Read DB connection config from agent-platform/config/mysql-environments.json and .env\n2. For each entry in dataSelect, run SELECT with where conditions, verify exactly 1 row returned\n3. Generate a SINGLE changeset with all delete+insert pairs (one trans_id for all rows)\n4. Auto-set modifier=author, gmt_modified=now, trans_id=changesetId\n5. Write Liquibase XML to copilot-output/liquidbase/\n\n## Script\nRun: python3 /Users/226838/Documents/company/project_agent/dailyWork/.github/skills/liquibase-generate/scripts/generate_liquibase.py --config <temp_config.json>",
+  "tools": ["fs-read-file", "fs-write-file"]
+}

@@ -2,6 +2,6 @@
   "id": "output-writer",
   "type": "skill",
   "name": "Output Writer",
-  "description": "Write the final design or review output as a Markdown file to the copilot-output directory. For design workflows, writes to copilot-output/{jiraNo}/design.md. For review workflows, writes to copilot-output/{jiraNo}/review.md. The output directory is /Users/226838/Documents/company/project_agent/dailyWork/copilot-output.",
+  "description": "Write the final design or review output as a Markdown file to the copilot-output directory. For design workflows, writes to copilot-output/{jiraNo}/design.md. For review workflows, writes to copilot-output/{jiraNo}/review.md. The output directory is /Users/226838/Documents/company/project_agent/dailyWork/copilot-output. ⚠️ If the target file already exists, it will be overwritten — always write to the exact path, do not create a new filename.",
   "tools": ["fs-write-file"]
 }

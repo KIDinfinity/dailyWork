@@ -1,0 +1,38 @@
+{
+  "id": "update-template-workflow",
+  "type": "workflow",
+  "name": "Update Template Workflow",
+  "description": "End-to-end email template update workflow supporting multiple templateCodes: (1) Sync venus-message-center repo to presit, pull latest, create/reuse a feature/hotfix branch; (2) For each templateCode, if type is attachment, query the database for target_file_full_name (for email type, target_file_full_name = templateCode, skip DB query); (3) For each templateCode, call liquibase-ui API to add new template and update template, save the generated liquidbase XML to venus-message-center changelog; (4) Preview the generated template_data as HTML in chat and wait for user confirmation; (5) Review generated liquidbase against liquibase-standards and write review report; (6) Commit locally only (no push).",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "template-intake",
+      "description": "Sync venus-message-center repo: checkout presit, pull latest, create or reuse a working branch named {branchType}/{jiraNo}_Frank_{msg}. If a branch for this jiraNo already exists, reuse it (checkout + pull) instead of creating a new one. Safety: never force push, refuse to operate on protected branches (presit, sit, uat, master, nb-uat)."
+    },
+    {
+      "id": "step2",
+      "skillId": "template-db-query",
+      "description": "Determine target_file_full_name: If user provided targetFullName, use it directly. Otherwise, if type is 'attachment' (pdf/html/docx), query venus_mc.mc_crpd_template_config on the presit shared DB to look up target_file_full_name for the given template_code. If type is 'email', skip this step — target_file_full_name is the same as templateCode."
+    },
+    {
+      "id": "step3",
+      "skillId": "template-liquibase-update",
+      "description": "Call the liquibase-ui service API (https://10.22.171.61/email_template, project: /Users/226838/Documents/company/liquibase-ui) to add a new template and update the template configuration. This corresponds to clicking 'Add New Template' then 'Update Template' on the email-template page. The API generates a liquidbase XML which is saved to venus-message-center/db/src/main/resources/db/changelog/. MUST follow liquibase-standards (SKILL.md at /Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/). The generated changeSet id format is ZZZyyyyMMddHHmmss (17 chars, e.g. ZZZ20261214105359) and MUST equal trans_id and sqlCheck lower bound."
+    },
+    {
+      "id": "step4",
+      "skillId": "template-confirm",
+      "description": "Preview the generated template_data as rendered HTML. The system will extract templateDataHtml from each liquibase result, unescape it, and display it as an HTML preview in the chat. User must click 'Confirm' to proceed to commit, or 'Cancel' to stop the workflow."
+    },
+    {
+      "id": "step5",
+      "skillId": "liquibase-standards",
+      "description": "Review the generated liquidbase XML against the liquibase-standards checklist. Read the generated XML file, then apply the review-checklist.md from /Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/references/. Write the review report to copilot-output/{jiraNo}/liquibase-review-{YYYYMMDD-HHmmss}.md. If Blocker/High issues found, fix them in the XML first before proceeding."
+    },
+    {
+      "id": "step6",
+      "skillId": "template-branch-submit",
+      "description": "Stage all changes and commit with message '{jiraNo} frank_updateTemplate{msg}_ai_{index}'. Do NOT push — only commit locally. Commit message rule: before committing, run `git log --oneline -100` to find commits with the same jiraNo ending with `_ai_{N}`; if found, reuse the same prefix and increment N (highest N+1); otherwise start from _ai_01."
+    }
+  ]
+}

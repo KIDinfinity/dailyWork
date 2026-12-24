@@ -1,0 +1,37 @@
+{
+  "id": "liquibase-email-template-update",
+  "type": "tool",
+  "name": "Liquibase Email Template Update",
+  "description": "Generate email template liquidbase XML via the liquibase-ui service (project: /Users/226838/Documents/company/liquibase-ui, remote: https://10.22.171.61/email_template). Calls the /api/mc/email-template/generateEmailLiquibase endpoint which queries the MC database for template_type, calls emailTplService to fetch template data, renders the liquidbase XML, and saves it to the venus-message-center changelog directory.\n\n## Liquibase 规范（必须遵守）\n\n生成的 XML 必须完全符合 `/Users/226838/Documents/company/project_agent/dailyWork/draft/liquibase-standards/SKILL.md` 规范。执行前必须先读取该 SKILL.md 及按需的 references。\n\n### 关键格式要求\n- changeSet id: `ZZZ{yyyyMMddHHmmss}` 17位格式（如 `ZZZ20261214105359`），由 liquibase-ui 的 `ctx.helper.generateChangeSetId()` 生成\n- trans_id 必须等于 changeSet id（三值一致：changeSet id = trans_id = sqlCheck 下限）\n- INSERT 的 id 必须是标准 UUID\n- DML 必须有正确的 context（按 ticket 前缀映射：NBID→id, MYNB→my, PHNB→ph, MDLTH→th, MDLHK→hk, VNNB→vn, MDLJP→jp, OPPC→hk,hk_pc, VENUS→需确认）\n- 一个文件只能有一个 changeSet\n- 生成后必须按 review-checklist.md 逐项自检，并将 review 结果写入 `copilot-output/{jiraNo}/liquibase-review-{timestamp}.md`",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "templateCode": {
+        "type": "string",
+        "description": "The template_code to add/update, e.g. CounterOffer_Letter_MHIT_EPF_Online."
+      },
+      "type": {
+        "type": "string",
+        "enum": ["email", "attachment"],
+        "description": "Template type: 'email' or 'attachment' (attachment covers pdf/html/docx)."
+      },
+      "region": {
+        "type": "string",
+        "description": "Region code for the template context, e.g. PH, TH, MY. Will be uppercased."
+      },
+      "author": {
+        "type": "string",
+        "description": "Jira ticket 号作为 author，如 VENUS-18477。必须由用户在本次请求中明确提供。"
+      },
+      "targetFileFullName": {
+        "type": "string",
+        "description": "The target_file_full_name. For email type, this is the same as templateCode. For attachment type, this is looked up from the database (mc_crpd_template_config)."
+      },
+      "changelogDir": {
+        "type": "string",
+        "description": "Absolute path to the venus-message-center changelog directory where the generated liquidbase XML will be saved."
+      }
+    },
+    "required": ["templateCode", "type", "region", "author", "targetFileFullName", "changelogDir"]
+  }
+}

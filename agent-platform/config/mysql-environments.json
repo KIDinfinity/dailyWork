@@ -1,13 +1,13 @@
 {
-  "_comment": "数据库环境配置表。按环境名（如 th-presit）查询各数据源的连接信息。",
+  "_comment": "数据库环境配置表。按环境名（如 th-presit）查询各数据源的连接信息。所有账号使用只读账号 venus_dev。",
   "environments": {
     "poc-presit": {
       "venusMisc": {
         "host": "10.22.170.69",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "my-presit": {
@@ -15,8 +15,8 @@
         "host": "10.22.170.8",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "kh-presit": {
@@ -24,8 +24,8 @@
         "host": "10.22.170.7",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "id-presit": {
@@ -33,15 +33,15 @@
         "host": "10.22.170.6",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       },
       "venusIntegration": {
         "host": "10.22.170.7",
         "port": 3306,
         "database": "venus_integration",
-        "username": "venus_th",
-        "password": "${DB_PASSWORD_VENUS_TH}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "id-buuat": {
@@ -49,8 +49,8 @@
         "host": "rds-idn-smart2-apse3-uat-mysql8-owb-01.coxvusst1zfk.ap-southeast-3.rds.amazonaws.com",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "kh-buuat": {
@@ -58,8 +58,8 @@
         "host": "fwdkhowbccrmysqluat01-mysql-rds.ccb16gigrl9t.ap-southeast-1.rds.amazonaws.com",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "kh-localuat": {
@@ -67,8 +67,8 @@
         "host": "10.22.170.26",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "vn-presit": {
@@ -76,8 +76,8 @@
         "host": "10.22.170.11",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "th": {
@@ -85,8 +85,8 @@
         "host": "operations-workbench.ppd.my.intranet",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "ph-presit": {
@@ -94,8 +94,8 @@
         "host": "10.22.170.9",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "th-presit": {
@@ -103,15 +103,15 @@
         "host": "10.22.170.10",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       },
       "workflows": {
         "host": "10.22.170.10",
         "port": 3306,
         "database": "workflows",
-        "username": "workflows",
-        "password": "${DB_PASSWORD_WORKFLOWS}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "jp-presit": {
@@ -119,8 +119,8 @@
         "host": "10.22.170.84",
         "port": 3306,
         "database": "venus_misc",
-        "username": "venus_misc",
-        "password": "${DB_PASSWORD_VENUS_MISC}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     },
     "hk-presit": {
@@ -128,17 +128,24 @@
         "host": "10.22.170.82",
         "port": 3306,
         "database": "venus_pc",
-        "username": "venus_th",
-        "password": "${DB_PASSWORD_VENUS_TH}"
-      }
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
+      },
+      "venusMc": {
+        "host": "10.22.170.82",
+        "port": 3306,
+        "database": "venus_mc",
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
+      },
     },
     "hk-sit": {
       "venusPc": {
         "host": "10.22.170.12",
         "port": 3306,
         "database": "venus_pc",
-        "username": "venus_th",
-        "password": "${DB_PASSWORD_VENUS_TH}"
+        "username": "venus_dev",
+        "password": "${DB_PASSWORD_VENUS_DEV}"
       }
     }
   },

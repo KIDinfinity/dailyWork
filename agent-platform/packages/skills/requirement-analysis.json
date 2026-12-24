@@ -2,6 +2,6 @@
   "id": "requirement-analysis",
   "type": "skill",
   "name": "Requirement Analysis",
-  "description": "Analyze the Jira ticket requirements extracted by jira-intake. Break down the story into: (1) business context and goals, (2) acceptance criteria (AC) extracted from description and comments, (3) technical constraints and dependencies, (4) linked tickets and their impact. Produces a structured requirement analysis document.",
+  "description": "深入分析 Jira 工单需求。将 Story 拆解为：(1) 业务背景和目标，(2) 从描述和评论中逐条提取验收标准（AC），编号为 AC-1, AC-2, ...，(3) 技术约束和依赖项，(4) 关联工单及其影响。如果 AC 缺失或不明确，必须明确指出并标记为风险。输出结构化的需求分析文档，作为后续代码审查的对照基准。",
   "tools": ["jira-fetch"]
 }

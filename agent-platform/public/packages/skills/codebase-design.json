@@ -1,0 +1,7 @@
+{
+  "id": "codebase-design",
+  "type": "skill",
+  "name": "Codebase Design",
+  "description": "Based on the requirement analysis, design the implementation approach by referencing the selected codebases. Produces: (1) affected modules/files, (2) modification plan with specific changes needed, (3) data flow and API changes if applicable, (4) risk assessment and edge cases. Uses fs-list-dir and fs-read-file to explore the codebase structure when needed.",
+  "tools": ["fs-list-dir", "fs-read-file"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "liquibase-upload",
+  "type": "tool",
+  "name": "Liquibase Upload",
+  "description": "Upload an Excel file to the liquibase-ui service (https://10.22.171.61/home) for processing. This corresponds to the uploadExcel operation in the i18n store — it reads the Excel, parses the venus_misc.misc_dict sheet, filters rows with required fields (dict_code, type_code), and sets the preview data.",
+  "inputSchema": {
+    "excelPath": "string (required) — absolute path to the Excel file to upload"
+  },
+  "outputSchema": {
+    "success": "boolean — whether the upload was successful",
+    "sheetName": "string — the sheet name processed (venus_misc.misc_dict)",
+    "rowCount": "number — number of valid rows uploaded"
+  }
+}

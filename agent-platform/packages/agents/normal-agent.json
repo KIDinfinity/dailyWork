@@ -3,7 +3,7 @@
   "type": "agent",
   "name": "Normal Agent",
   "description": "General-purpose agent for miscellaneous operational workflows such as: (1) i18n — generate internationalization liquidbase from prompt and commit to venus-misc repo; (2) update-template — update email template configuration via liquibase-ui and commit to venus-message-center repo; (3) cherry-pick — pick Jira commits to target branches in order. Activated by specific user prompts matching a workflow pattern.",
-  "availableWorkflows": ["i18n-workflow", "update-template-workflow"],
+  "availableWorkflows": ["i18n-workflow", "update-template-workflow", "liquibase-generate-workflow"],
   "availableSkills": [
     "i18n-intake",
     "i18n-excel-prep",
@@ -12,7 +12,8 @@
     "template-intake",
     "template-db-query",
     "template-liquibase-update",
-    "template-branch-submit"
+    "template-branch-submit",
+    "db-liquibase-generate"
   ],
   "availableTools": [
     "git-sync-branch-venus",
@@ -35,7 +36,7 @@
       "label": "Workflow",
       "type": "select",
       "required": true,
-      "options": ["i18n-workflow", "update-template-workflow"],
+      "options": ["i18n-workflow", "update-template-workflow", "liquibase-generate-workflow"],
       "description": "Choose the workflow to execute."
     },
     {
@@ -124,10 +125,10 @@
     {
       "name": "templateCode",
       "label": "Template Code",
-      "type": "string",
+      "type": "tags",
       "required": true,
       "workflowId": "update-template-workflow",
-      "description": "The template_code, e.g. CounterOffer_Letter_MHIT_EPF_Online."
+      "description": "One or more template_codes. Type each code and press Enter to add as a tag. Supports comma/space separation. E.g. CounterOffer_Letter_MHIT_EPF_Online."
     },
     {
       "name": "region",
@@ -136,6 +137,51 @@
       "required": true,
       "workflowId": "update-template-workflow",
       "description": "Region code, e.g. PH, TH, MY."
+    },
+    {
+      "name": "targetFullName",
+      "label": "Target File Full Name (optional)",
+      "type": "string",
+      "required": false,
+      "workflowId": "update-template-workflow",
+      "description": "Custom target_file_full_name. If provided, used directly (suffix .txt/.pdf auto-appended by liquibase-ui). If left empty, auto-resolved from DB (attachment) or templateCode (email)."
+    },
+    {
+      "name": "dbDatabase",
+      "label": "Database",
+      "type": "string",
+      "required": true,
+      "workflowId": "liquibase-generate-workflow",
+      "default": "venus_mc",
+      "description": "Target database name, e.g. venus_mc, venus_misc."
+    },
+    {
+      "name": "dbTable",
+      "label": "Table",
+      "type": "string",
+      "required": true,
+      "workflowId": "liquibase-generate-workflow",
+      "default": "mc_crpd_send_message_config",
+      "description": "Target table name."
+    },
+    {
+      "name": "dbEnvironment",
+      "label": "DB Environment",
+      "type": "select",
+      "required": true,
+      "options": ["hk-presit", "kh-presit", "th-presit", "ph-presit", "my-presit", "id-presit", "jp-presit", "vn-presit", "poc-presit"],
+      "default": "hk-presit",
+      "workflowId": "liquibase-generate-workflow",
+      "description": "Database environment from mysql-environments.json."
+    },
+    {
+      "name": "dbDataSelect",
+      "label": "Data Select (JSON)",
+      "type": "textarea",
+      "required": true,
+      "workflowId": "liquibase-generate-workflow",
+      "default": "[\n  {\n    \"where\": {\"template_code\": \"OmneAccConfirmationEmail_CorpPH_Notice_Email\"},\n    \"updateField\": {\"subject\": \"Welcome to FWD Omne – Your Account Is Ready for Registration 歡迎使用 FWD Omne — 開始進行 FWD Omne 帳戶註冊\"}\n  },\n  {\n    \"where\": {\"template_code\": \"OmneAccConfirmationEmail_PI_Notice_Email\"},\n    \"updateField\": {\"subject\": \"Welcome to FWD Omne – Your Account Is Ready for Registration\"}\n  }\n]",
+      "description": "JSON array of objects. Each object has 'where' (conditions to locate the unique row) and 'updateField' (fields to update). All rows will be merged into ONE changeset with a single trans_id."
     }
   ]
 }

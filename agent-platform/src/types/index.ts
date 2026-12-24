@@ -132,6 +132,14 @@ export interface ChatMessage {
   timestamp: string;
   trace?: CallTrace;
   detailTrace?: CallTrace;
+  /** Pending confirmation data — when set, the UI shows confirm/cancel buttons */
+  confirmData?: {
+    skillId: string;
+    title: string;
+    htmlPreviews: Array<{ templateCode: string; html: string }>;
+    /** Internal: resolve function called when user confirms or cancels */
+    _resolve?: (confirmed: boolean) => void;
+  };
 }
 
 // ========== Call Trace Types ==========
@@ -174,6 +182,8 @@ export interface Skill {
   name: string;
   description: string;
   tools: string[]; // tool IDs
+  /** If true, this skill pauses execution and waits for user confirmation before proceeding */
+  needConfirm?: boolean;
 }
 
 /** Workflow: ordered steps referencing skills */
@@ -195,8 +205,8 @@ export interface Workflow {
 export interface AgentInputField {
   name: string;
   label: string;
-  /** 'select' renders a dropdown using `options`; 'string' maps to a plain input; 'textarea' renders a multi-line text area; 'file' renders a file picker button. */
-  type: 'string' | 'select' | 'textarea' | 'file';
+  /** 'select' renders a dropdown using `options`; 'tags' renders a tag-style multi-value input (freeform, no fixed options); 'string' maps to a plain input; 'textarea' renders a multi-line text area; 'file' renders a file picker button. */
+  type: 'string' | 'select' | 'tags' | 'textarea' | 'file';
   required: boolean;
   /** Shown as helper text under the form field. */
   description?: string;

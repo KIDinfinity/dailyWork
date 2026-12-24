@@ -1,41 +1,76 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import fs from 'fs'
 import path from 'path'
 import yaml from 'js-yaml'
 import { runTool } from './server/tools.mjs'
 
+// Load .env file manually so non-VITE_ prefixed vars (JIRA_API_TOKEN,
+// GITLAB_API_TOKEN, DB_PASSWORD_VENUS_DEV) are available in process.env
+// for resolveConfigEnvVars() below. Vite only auto-loads VITE_ vars.
+const envDir = __dirname;
+const env = loadEnv('', envDir, '');
+// Merge into process.env (don't override existing env vars)
+for (const [key, value] of Object.entries(env)) {
+  if (!process.env[key]) {
+    process.env[key] = value;
+  }
+}
+
+/**
+ * Resolve ${ENV_VAR} placeholders in config values using process.env.
+ * Supports nested objects and arrays. Mutates the object in place.
+ */
+function resolveConfigEnvVars(obj: any): any {
+  if (typeof obj === 'string') {
+    return obj.replace(/\$\{(\w+)\}/g, (_, name) => process.env[name] ?? `\${${name}}`);
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(resolveConfigEnvVars);
+  }
+  if (obj && typeof obj === 'object') {
+    for (const key of Object.keys(obj)) {
+      obj[key] = resolveConfigEnvVars(obj[key]);
+    }
+  }
+  return obj;
+}
+
+/**
+ * Load and parse agent-config.yml, resolving all ${ENV_VAR} placeholders.
+ */
+function loadAgentConfig(): any {
+  const configPath = path.resolve(__dirname, 'config/agent-config.yml');
+  const raw = fs.readFileSync(configPath, 'utf8');
+  const config = yaml.load(raw) as any;
+  return resolveConfigEnvVars(config);
+}
+
 // Load Jira config from agent-config.yml for the dev proxy
 function loadJiraProxyTarget(): string | null {
   try {
-    const configPath = path.resolve(__dirname, 'config/agent-config.yml')
-    const raw = fs.readFileSync(configPath, 'utf8')
-    const config = yaml.load(raw) as any
-    const baseUrl = config?.jira?.baseUrl
+    const config = loadAgentConfig();
+    const baseUrl = config?.jira?.baseUrl;
     if (baseUrl && baseUrl !== 'https://your-domain.atlassian.net') {
-      return baseUrl.replace(/\/+$/, '')
+      return baseUrl.replace(/\/+$/, '');
     }
   } catch { /* ignore */ }
-  return null
+  return null;
 }
 
 // Load the emailAgent config section (paths/regions/branchAuthor/baseBranch),
 // read fresh on every call so edits to agent-config.yml take effect immediately.
 function loadEmailAgentConfig(): any {
-  const configPath = path.resolve(__dirname, 'config/agent-config.yml')
-  const raw = fs.readFileSync(configPath, 'utf8')
-  const config = yaml.load(raw) as any
+  const config = loadAgentConfig();
   if (!config?.emailAgent) {
-    throw new Error('Missing `emailAgent` section in config/agent-config.yml')
+    throw new Error('Missing `emailAgent` section in config/agent-config.yml');
   }
-  return config.emailAgent
+  return config.emailAgent;
 }
 
 // Load the full agent config (all sections) for normal-agent tool handlers.
 function loadFullAgentConfig(): any {
-  const configPath = path.resolve(__dirname, 'config/agent-config.yml')
-  const raw = fs.readFileSync(configPath, 'utf8')
-  return yaml.load(raw) as any
+  return loadAgentConfig();
 }
 
 const jiraTarget = loadJiraProxyTarget()
@@ -47,14 +82,16 @@ export default defineConfig({
     // Custom plugin: serve config/agent-config.yml directly (bypasses public/
     // directory and Vite's internal cache). Reads from disk on every request
     // so config changes take effect immediately without a restart.
+    // Resolves ${ENV_VAR} placeholders before serving so the frontend receives
+    // the actual secrets without needing access to non-VITE_ env vars.
     {
       name: 'serve-agent-config',
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
           if (req.url === '/agent-config.yml') {
             try {
-              const configPath = path.resolve(__dirname, 'config/agent-config.yml');
-              const content = fs.readFileSync(configPath, 'utf8');
+              const config = loadAgentConfig();
+              const content = yaml.dump(config, { lineWidth: -1, noRefs: true });
               res.setHeader('Content-Type', 'text/yaml; charset=utf-8');
               res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
               res.setHeader('Pragma', 'no-cache');

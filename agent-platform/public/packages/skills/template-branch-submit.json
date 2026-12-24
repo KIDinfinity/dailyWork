@@ -1,0 +1,7 @@
+{
+  "id": "template-branch-submit",
+  "type": "skill",
+  "name": "Template Branch Submit",
+  "description": "Stage all changes in venus-message-center and commit locally with message '{jiraNo} frank_updateTemplate{msg}_ai_{index}'. Do NOT push — only commit locally.\n\nCommit message _ai_{index} auto-increment rule:\n1. The tool git-commit-push-mc automatically counts existing commits on the branch (via git merge-base + rev-list --count) and appends _ai_{N+1} (zero-padded, e.g. _ai_01, _ai_02).\n2. No need to manually run git log — the tool handles index calculation internally.\n\nNever force push — refuse if the target is a protected branch.",
+  "tools": ["git-commit-push-mc"]
+}

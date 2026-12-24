@@ -43,9 +43,10 @@ const RESOURCE_FILES: Record<ResourceType, string[]> = {
     'attachment-template-dev.json', 'template-review.json', 'branch-submit.json',
     'jira-intake.json', 'requirement-analysis.json', 'codebase-design.json', 'code-review-findings.json', 'output-writer.json',
     'i18n-intake.json', 'i18n-excel-prep.json', 'i18n-liquibase-generate.json', 'i18n-branch-submit.json',
-    'template-intake.json', 'template-db-query.json', 'template-liquibase-update.json', 'template-branch-submit.json',
+    'template-intake.json', 'template-db-query.json', 'template-liquibase-update.json', 'template-confirm.json', 'template-branch-submit.json',
+    'db-liquibase-generate.json',
   ],
-  workflow: ['order-inquiry.json', 'email-workflow.json', 'attachment-workflow.json', 'story-design.json', 'story-review.json', 'i18n-workflow.json', 'update-template-workflow.json'],
+  workflow: ['order-inquiry.json', 'email-workflow.json', 'attachment-workflow.json', 'story-design.json', 'story-review.json', 'i18n-workflow.json', 'update-template-workflow.json', 'liquibase-generate-workflow.json'],
   agent: ['default-agent.json', 'support-agent.json', 'email-agent.json', 'story-agent.json', 'normal-agent.json'],
 };
 

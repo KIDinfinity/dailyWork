@@ -105,6 +105,26 @@ export default function AgentRunForm({ agent }: Props) {
             );
           }
 
+          if (f.type === 'tags') {
+            return (
+              <Form.Item
+                key={f.name}
+                name={f.name}
+                label={f.label}
+                initialValue={f.default ? [f.default] : []}
+                rules={f.required ? [{ required: true, message: `${f.label} is required` }] : []}
+                extra={f.description}
+              >
+                <Select
+                  mode="tags"
+                  placeholder={`Type and press Enter to add ${f.label}`}
+                  tokenSeparators={[',', ' ']}
+                  style={{ width: '100%' }}
+                />
+              </Form.Item>
+            );
+          }
+
           if (f.type === 'textarea') {
             return (
               <Form.Item

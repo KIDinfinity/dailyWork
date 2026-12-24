@@ -1,0 +1,7 @@
+{
+  "id": "i18n-excel-prep",
+  "type": "skill",
+  "name": "I18n Excel Prepare",
+  "description": "Prepare the i18n Excel file for upload. If an excelPath is provided, use it directly. Otherwise, extract typeCode, dictCode, dictName, language (default en-US; ja-JP for Japanese; th-TH for Thai), and optional order from the prompt, then write them into the Excel template (venus_misc.misc_dict.xlsx).",
+  "tools": ["excel-prepare", "fs-read-file", "fs-write-file"]
+}

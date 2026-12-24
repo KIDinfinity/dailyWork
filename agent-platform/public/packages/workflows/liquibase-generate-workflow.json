@@ -1,0 +1,13 @@
+{
+  "id": "liquibase-generate-workflow",
+  "type": "workflow",
+  "name": "Liquibase Generate Workflow",
+  "description": "Generate Liquibase XML changeset from database rows using delete+insert pattern. All rows are merged into ONE changeset with a single trans_id. Workflow: (1) Collect parameters via form (database, table, environment, author, context, dataSelect); (2) Read DB connection config from mysql-environments.json and .env; (3) Connect to DB (read-only), query rows by dataSelect conditions, verify uniqueness; (4) Generate ONE Liquibase changeset containing all delete+insert pairs, auto-setting modifier/trans_id/gmt_modified; (5) Save to copilot-output/liquidbase/.",
+  "steps": [
+    {
+      "id": "step1",
+      "skillId": "db-liquibase-generate",
+      "description": "Generate Liquibase XML: read DB config from agent-platform/config/mysql-environments.json and .env, connect to the target database (read-only SELECT), query rows matching dataSelect conditions, verify each returns exactly 1 row, then generate ONE changeset containing all delete+insert pairs (all rows share the same trans_id). Auto-set modifier=author, gmt_modified=current time, trans_id=changesetId. Save output to copilot-output/liquidbase/."
+    }
+  ]
+}

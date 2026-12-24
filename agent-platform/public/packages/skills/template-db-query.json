@@ -1,0 +1,7 @@
+{
+  "id": "template-db-query",
+  "type": "skill",
+  "name": "Template DB Query",
+  "description": "When the template type is attachment (pdf/html/docx), query the venus_mc.mc_crpd_template_config table on the presit shared database to look up the target_file_full_name for the given template_code. For email type, target_file_full_name is the same as templateCode, so this step can be skipped.",
+  "tools": ["db-query-template-config"]
+}

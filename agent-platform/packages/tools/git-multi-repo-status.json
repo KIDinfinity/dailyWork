@@ -2,12 +2,13 @@
   "id": "git-multi-repo-status",
   "type": "tool",
   "name": "Git Multi-Repo Status",
-  "description": "Scan multiple git repositories for current branch, working-tree status (git status --porcelain), diff summary (git diff --stat), recent commits, and (optionally) full diffs. Used by the story agent to check which codebases have uncommitted changes for review.",
+  "description": "Scan multiple git repositories for current branch, working-tree status, recent commits, and full diffs. When jiraNo is provided, also searches the base branch (presit) for commits containing the Jira ticket key — this finds merged commits even if the feature branch no longer exists locally. Used by the story agent for code review.",
   "inputSchema": {
     "repos": "array (required) — List of repo objects: [{ path: string, baseBranch?: string }]. baseBranch defaults to 'presit'.",
-    "includeDiff": "boolean (optional, default false) — Include full diff output for repos with changes."
+    "includeDiff": "boolean (optional, default false) — Include full diff output for repos with changes.",
+    "jiraNo": "string (optional) — Jira ticket key (e.g. MDLHK-3692). When provided, searches origin/<baseBranch> for commits containing this key and returns their combined diff."
   },
   "outputSchema": {
-    "results": "array — Per-repo status: { path, currentBranch, baseBranch, hasChanges, changedFiles, diffStat, recentCommits, diff?, commitsAgainstBase?, diffAgainstBase? }"
+    "results": "array — Per-repo status: { path, currentBranch, baseBranch, hasChanges, changedFiles, diffStat, recentCommits, diff?, commitsAgainstBase?, diffAgainstBase?, jiraCommits?, jiraChangedFiles?, jiraDiff? }"
   }
 }

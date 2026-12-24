@@ -2,27 +2,22 @@
   "id": "story-review",
   "type": "workflow",
   "name": "Story Review",
-  "description": "End-to-end story review workflow: (1) Fetch Jira ticket with all comments and linked tickets for full context, (2) Analyze requirements — extract AC and expected behavior, (3) Scan selected codebases for uncommitted changes and recent commits, (4) Review code changes against AC, producing structured findings categorized by severity (P0/P1/P2/P3), (5) Write the review output as a Markdown file to copilot-output/{jiraNo}/review.md.",
+  "description": "端到端 Story 评审工作流：(1) 获取 Jira 工单及其所有评论、附件、关联工单，收集完整上下文（含 AC 和附件内容）；(2) 扫描代码仓库，逐条对照 AC 审查代码变更，按严重程度（P0/P1/P2/P3）分类输出结构化发现；(3) 将评审结果以 Markdown 文件写入 copilot-output/{jiraNo}/review.md。",
   "steps": [
     {
       "id": "step1",
       "skillId": "jira-intake",
-      "description": "Fetch the Jira ticket (jiraNo) with all comments, attachments, and follow linked Jira tickets to gather full context."
+      "description": "获取 Jira 工单（jiraNo）的完整信息：标题、描述、状态、经办人、评论、附件、关联工单。务必获取所有自定义字段（含 Acceptance Criteria）和附件内容（含 .docx 文档的文本提取）。如果工单描述为空，检查评论和附件中是否包含需求说明或 AC。"
     },
     {
       "id": "step2",
-      "skillId": "requirement-analysis",
-      "description": "Analyze the ticket: extract acceptance criteria (AC), expected behavior, and key requirements that the code changes must satisfy."
+      "skillId": "code-review-findings",
+      "description": "基于 step1 获取的 Jira 数据，先逐条提取验收标准（AC），编号为 AC-1, AC-2, ...。⚠️ 必须从 step1 结果中的 Custom Fields、Description、Comments、Attached Document Contents 等多处查找 AC。如果找不到任何 AC，标记为 P0 阻断。然后使用 git-multi-repo-status（务必传入 jiraNo 和 includeDiff: true）扫描仓库获取变更文件列表和 diff。拿到变更文件列表后，必须用 fs-read-file 逐个读取关键变更文件（模板文件、配置文件等）的实际内容，对照 AC 逐条审查。审查范围包括：功能完整性、边界条件处理、错误处理、代码质量、安全性。按严重程度分类：P0（阻断 — AC 未满足、AC 缺失、功能缺失）、P1（重要 — 部分 AC 偏差、潜在缺陷）、P2（建议 — 代码规范、可维护性）、P3（优化 — 性能优化、重构建议）。"
     },
     {
       "id": "step3",
-      "skillId": "code-review-findings",
-      "description": "Scan the selected repos for commits already merged to the target branch (e.g. presit). Review ONLY merged commits against the AC — do NOT review uncommitted working-tree changes or unstaged files. Produce findings categorized as P0 (blocker), P1 (major), P2 (minor), P3 (suggestion)."
-    },
-    {
-      "id": "step4",
       "skillId": "output-writer",
-      "description": "Write the complete review output as a Markdown file to /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/review.md. The file MUST use EXACTLY these section headings in order: ## 改动概览, ## Findings, ## 注意事项, ## 结论. Under ## Findings, MUST include ALL FOUR sub-headings: ### P0 阻断, ### P1 重要, ### P2 建议, ### P3 优化 — each must appear even if empty (write '无 P0 阻断' etc.). ## Findings ONLY contains issues that NEED TO BE FIXED. Passing items go in 改动概览 or 注意事项. Table format per level: | File/Location | Description | AC Reference | Suggested Fix |."
+      "description": "将完整评审报告以中文写入 /Users/226838/Documents/company/project_agent/dailyWork/copilot-output/{jiraNo}/review.md。⚠️ 如果该文件已存在，直接覆盖（overwrite），不要创建新文件名。必须严格按以下顺序使用章节标题：## 改动概览, ## AC 逐条检查, ## Findings, ## 注意事项, ## 结论。⚠️ 「## AC 逐条检查」是强制章节：必须逐条列出所有 AC 并标注 ✅/⚠️/❌；如果未找到 AC，必须写「⚠️ 未找到验收标准（AC）」并标记为 P0 阻断。在 ## Findings 下必须包含全部四个子标题：### P0 阻断, ### P1 重要, ### P2 建议, ### P3 优化 — 每个都必须出现，即使为空也要写「无 P0 阻断」等。## Findings 只包含需要修复的问题，通过项放在改动概览或注意事项中。每个级别的表格格式：| 文件/位置 | 问题描述 | 对应 AC | 修复建议 |。"
     }
   ]
 }

@@ -6,6 +6,7 @@
  * from agent-config.yml.
  */
 import { loadAppConfig } from './configService';
+import mammoth from 'mammoth';
 
 // ---------------------------------------------------------------------------
 // Tool execution result
@@ -220,11 +221,8 @@ async function executeJiraFetch(args: string): Promise<ToolExecutionResult> {
     const jira = await getJiraConfig();
     const auth = makeBasicAuth(jira.email, jira.apiToken);
 
-    const fields = [
-      'summary', 'description', 'status', 'assignee', 'reporter',
-      'labels', 'components', 'issuetype', 'priority', 'comment',
-      'attachment', 'updated', 'created',
-    ].join(',');
+    // Use '*all' to include all system and custom fields (e.g. Acceptance Criteria stored in customfield_*)
+    const fields = '*all';
 
     const apiPath = `/rest/api/3/issue/${encodeURIComponent(ticketKey)}?fields=${fields}`;
     const url = buildJiraUrl(apiPath);
@@ -258,65 +256,111 @@ async function executeJiraFetch(args: string): Promise<ToolExecutionResult> {
       ? adfToMarkdown(fields_data.description)
       : 'No description';
 
-    // Fetch attachment images as base64 data URIs (only for image types, max 5).
+    // Fetch attachments: images as base64, documents (.docx/.txt/.pdf) as extracted text.
     // Jira's attachment content/thumbnail APIs return 303 redirects to
     // api.media.atlassian.com. We use redirect: 'manual' to capture the
     // Location header, rewrite it to go through our /api/jira-media proxy,
-    // then fetch the actual image bytes.
+    // then fetch the actual bytes.
     const attachments = fields_data.attachment || [];
     const imageAttachments: string[] = [];
     const nonImageAttachments: string[] = [];
+    const documentContents: string[] = []; // extracted text from .docx/.txt/.pdf
     const MAX_IMAGES = 5;
     const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2 MB
+    const MAX_DOC_SIZE = 5 * 1024 * 1024; // 5 MB for documents
+    const MAX_DOCS = 3; // max documents to extract text from
+
+    // Helper: download attachment content via Jira API (handles redirect to media CDN)
+    async function downloadAttachment(attId: string, isThumbnail: boolean): Promise<Blob | null> {
+      const contentPath = isThumbnail
+        ? `/rest/api/3/attachment/thumbnail/${encodeURIComponent(attId)}`
+        : `/rest/api/3/attachment/content/${encodeURIComponent(attId)}`;
+      const contentUrl = buildJiraUrl(contentPath);
+
+      const redirectResp = await fetch(contentUrl, {
+        headers: { Authorization: auth },
+        redirect: 'manual',
+      });
+
+      if (redirectResp.status >= 300 && redirectResp.status < 400) {
+        const location = redirectResp.headers.get('Location');
+        if (location) {
+          let proxiedUrl = location;
+          try {
+            const locUrl = new URL(location);
+            if (locUrl.hostname === 'api.media.atlassian.com') {
+              proxiedUrl = `/api/jira-media${locUrl.pathname}${locUrl.search}`;
+            }
+          } catch { /* keep original */ }
+          const resp = await fetch(proxiedUrl);
+          if (resp.ok) return await resp.blob();
+        }
+      } else if (redirectResp.ok) {
+        return await redirectResp.blob();
+      }
+      return null;
+    }
+
+    // Helper: extract text from a document blob
+    async function extractDocumentText(blob: Blob, filename: string, mimeType: string): Promise<string | null> {
+      const ext = filename.toLowerCase().split('.').pop() || '';
+      try {
+        if (ext === 'docx' || mimeType.includes('officedocument.wordprocessingml') || mimeType.includes('vnd.openxmlformats')) {
+          const arrayBuffer = await blob.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          return result.value.trim() || null;
+        } else if (ext === 'txt' || mimeType.startsWith('text/')) {
+          return await blob.text();
+        } else if (ext === 'csv') {
+          return await blob.text();
+        }
+        // For other types (.pdf, .xlsx, etc.), we can't easily extract text in browser
+        // Return null to indicate unsupported format
+        return null;
+      } catch {
+        return null;
+      }
+    }
 
     for (const att of attachments) {
       const isImage = (att.mimeType || '').startsWith('image/');
+      const ext = (att.filename || '').toLowerCase().split('.').pop() || '';
+      const isDocument = ['docx', 'doc', 'txt', 'csv', 'pdf'].includes(ext);
+
       if (isImage && imageAttachments.length < MAX_IMAGES && att.size <= MAX_IMAGE_SIZE) {
         try {
-          // Use thumbnail for smaller payload
-          const thumbPath = `/rest/api/3/attachment/thumbnail/${encodeURIComponent(att.id)}`;
-          const thumbUrl = buildJiraUrl(thumbPath);
-
-          // Step 1: get the redirect target (don't follow — it goes to api.media.atlassian.com)
-          const redirectResp = await fetch(thumbUrl, {
-            headers: { Authorization: auth },
-            redirect: 'manual',
-          });
-
-          let imageBlob: Blob | null = null;
-
-          if (redirectResp.status >= 300 && redirectResp.status < 400) {
-            const location = redirectResp.headers.get('Location');
-            if (location) {
-              // Step 2: rewrite api.media.atlassian.com → /api/jira-media
-              let proxiedUrl = location;
-              try {
-                const locUrl = new URL(location);
-                if (locUrl.hostname === 'api.media.atlassian.com') {
-                  proxiedUrl = `/api/jira-media${locUrl.pathname}${locUrl.search}`;
-                }
-              } catch { /* keep original */ }
-              const imgResp = await fetch(proxiedUrl);
-              if (imgResp.ok) {
-                imageBlob = await imgResp.blob();
-              }
-            }
-          } else if (redirectResp.ok) {
-            imageBlob = await redirectResp.blob();
-          }
-
+          const imageBlob = await downloadAttachment(att.id, true);
           if (imageBlob) {
             const base64 = await blobToBase64(imageBlob);
             imageAttachments.push(
               `![${att.filename}](${base64} "${att.filename} (${(att.size / 1024).toFixed(1)} KB)")`
             );
           } else {
-            nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [fetch failed]`);
+            nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [download failed]`);
           }
         } catch {
-          nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [fetch error]`);
+          nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [download error]`);
+        }
+      } else if (isDocument && documentContents.length < MAX_DOCS && att.size <= MAX_DOC_SIZE) {
+        // Download and extract text from document attachments
+        try {
+          const docBlob = await downloadAttachment(att.id, false);
+          if (docBlob) {
+            const text = await extractDocumentText(docBlob, att.filename, att.mimeType || '');
+            if (text) {
+              documentContents.push(`### 📄 ${att.filename}\n\n${text}`);
+            } else {
+              nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [unsupported format or extraction failed]`);
+            }
+          } else {
+            nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [download failed]`);
+          }
+        } catch {
+          nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [download error]`);
         }
       } else if (isImage) {
+        nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [skipped: too large or limit reached]`);
+      } else if (isDocument) {
         nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB) [skipped: too large or limit reached]`);
       } else {
         nonImageAttachments.push(`- ${att.filename} (${(att.size / 1024).toFixed(1)} KB)`);
@@ -347,6 +391,74 @@ async function executeJiraFetch(args: string): Promise<ToolExecutionResult> {
       '',
     ].join('\n');
 
+    // Add custom fields (e.g. Acceptance Criteria, Story Points, etc.)
+    // Jira stores AC and other custom fields in customfield_* keys.
+    // We need to map customfield IDs to human-readable names.
+    // First, try to fetch field metadata to get name mappings.
+    let fieldNameMap: Record<string, string> = {};
+    try {
+      const fieldMetaPath = '/rest/api/3/field';
+      const fieldMetaUrl = buildJiraUrl(fieldMetaPath);
+      const fieldMetaResp = await fetch(fieldMetaUrl, {
+        headers: { Authorization: auth, Accept: 'application/json' },
+      });
+      if (fieldMetaResp.ok) {
+        const fieldMetaData = await fieldMetaResp.json();
+        for (const f of (fieldMetaData as any[])) {
+          if (f.id && f.name) {
+            fieldNameMap[f.id] = f.name;
+          }
+        }
+      }
+    } catch { /* field metadata fetch is best-effort; proceed without it */ }
+
+    const customFieldSections: string[] = [];
+    for (const [key, value] of Object.entries(fields_data)) {
+      if (key.startsWith('customfield_') && value != null) {
+        const fieldName = fieldNameMap[key] || key;
+
+        let displayValue = '';
+        if (value === null || value === undefined) {
+          continue;
+        } else if (typeof value === 'string') {
+          displayValue = value;
+        } else if (typeof value === 'number' || typeof value === 'boolean') {
+          displayValue = String(value);
+        } else if (Array.isArray(value)) {
+          if (value.length === 0) continue;
+          displayValue = value.map((v: any) => {
+            if (typeof v === 'string') return v;
+            return v.name || v.value || v.displayName || v.key || JSON.stringify(v);
+          }).join(', ');
+        } else if (typeof value === 'object') {
+          // Check for ADF (Atlassian Document Format) — rich text fields like AC
+          if ((value as any).type === 'doc' && Array.isArray((value as any).content)) {
+            displayValue = adfToMarkdown(value);
+          } else if ((value as any).value) {
+            displayValue = String((value as any).value);
+          } else if ((value as any).name) {
+            displayValue = (value as any).name;
+          } else if ((value as any).displayName) {
+            displayValue = (value as any).displayName;
+          } else if ((value as any).key) {
+            displayValue = (value as any).key;
+          } else {
+            // Skip empty objects
+            if (Object.keys(value as object).length === 0) continue;
+            displayValue = JSON.stringify(value);
+          }
+        }
+
+        if (displayValue && displayValue.trim()) {
+          customFieldSections.push(`**${fieldName}**: ${displayValue}`);
+        }
+      }
+    }
+    if (customFieldSections.length > 0) {
+      summary += '\n---\n\n### Custom Fields\n\n';
+      summary += customFieldSections.join('\n\n') + '\n';
+    }
+
     // Add comments
     const comments = fields_data.comment?.comments || [];
     if (comments.length > 0) {
@@ -357,6 +469,12 @@ async function executeJiraFetch(args: string): Promise<ToolExecutionResult> {
           : '';
         summary += `> **${c.author?.displayName || 'Unknown'}** — *${c.created}*\n>\n> ${commentBody.replace(/\n/g, '\n> ')}\n\n`;
       }
+    }
+
+    // Add document contents (extracted text from .docx/.txt/.csv)
+    if (documentContents.length > 0) {
+      summary += '\n---\n\n### Attached Document Contents\n\n';
+      summary += documentContents.join('\n\n---\n\n') + '\n';
     }
 
     // Add images

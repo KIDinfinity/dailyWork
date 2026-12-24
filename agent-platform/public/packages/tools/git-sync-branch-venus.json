@@ -1,0 +1,16 @@
+{
+  "id": "git-sync-branch-venus",
+  "type": "tool",
+  "name": "Git Sync Branch (Venus Misc)",
+  "description": "Sync the venus-misc repo to the base branch (checkout presit + pull) and then checkout/create the working branch. Branch name is computed as `{branchType}/{jiraNo}_Frank_{msg}`. Branch reuse rule: if a branch matching the jiraNo already exists locally or on remote (e.g. feature/NBID-4224_Frank_xxx), reuse it — checkout the existing branch and pull latest instead of creating a new one. Only create a new branch if no branch for this jiraNo exists. Safety gate: refuses to operate on protected branches (presit, sit, uat, master, nb-uat).",
+  "inputSchema": {
+    "branchType": "string (required) — 'feature' or 'hotfix'",
+    "jiraNo": "string (required) — e.g. VENUS-18477",
+    "msg": "string (required) — short camelCase description, e.g. fullNameConfig"
+  },
+  "outputSchema": {
+    "currentBranch": "string — the branch now checked out",
+    "created": "boolean — whether a new branch was created",
+    "reused": "boolean — whether an existing branch was checked out as-is"
+  }
+}
